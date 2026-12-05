@@ -5,18 +5,19 @@ helps identify, assess and manage security vulnerabilities in an IT
 environment: discovering network assets, scanning for exposed services,
 matching them to known vulnerabilities, scoring risk and recommending fixes.
 
-> **Status:** early development (v0.1.0). Phase 0, the backend foundation,
-> is complete. See the [roadmap](#roadmap).
+> **Status:** early development. Phases 0 and 1 (backend foundation, asset
+> inventory and authorized scope) are complete. See the [roadmap](#roadmap).
 
 ## ⚠️ Authorized use only
 
 Only scan networks and systems that you own or have written permission to
 assess. Unauthorized scanning may be illegal and can disrupt services.
-SecureStart will require targets to be registered as in scope before any
-scan runs.
+SecureStart requires networks to be registered in the authorized scope,
+with an explicit authorization confirmation, before they can be scanned.
 
-SecureStart never fabricates findings. Real scan results and demonstration
-data are always labelled separately.
+SecureStart never fabricates findings. Every record carries a `source`
+(`manual`, `scan`, `import` or `demo`), so real data and demonstration data
+are always distinguishable.
 
 ## Tech stack
 
@@ -34,12 +35,14 @@ data are always labelled separately.
 backend/
   app/
     main.py          Application factory and entry point
+    demo.py          Demo data command (seed / clear)
     api/routes/      HTTP endpoints
     core/            Configuration, logging, error handling
     db/              Database base class and sessions
-    models/          Database tables (from Phase 1)
-    schemas/         Request/response validation (from Phase 1)
-    services/        Business logic (from Phase 1)
+    models/          Database tables
+    schemas/         Request/response validation
+    services/        Business logic
+  migrations/        Database schema migrations (Alembic)
   tests/             Automated tests
   requirements.txt   Runtime dependencies
   requirements-dev.txt  Test and lint tools
@@ -49,6 +52,13 @@ frontend/            React app (planned)
 ```
 
 See [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
+
+## Features
+
+| Feature | Documentation |
+|---|---|
+| Authorized scope: the networks you may scan | [docs/features/scope.md](docs/features/scope.md) |
+| Asset inventory | [docs/features/assets.md](docs/features/assets.md) |
 
 ## Getting started
 
@@ -60,6 +70,7 @@ python -m venv ../venv
 source ../venv/bin/activate        # Windows: ..\venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env               # optional: adjust settings
+alembic upgrade head               # create the database
 uvicorn app.main:app --reload
 ```
 
@@ -67,6 +78,17 @@ Then open:
 
 - http://127.0.0.1:8000/health: service and database status
 - http://127.0.0.1:8000/docs: interactive API documentation
+
+To explore with sample data (clearly labelled `demo`, using reserved
+documentation IP addresses):
+
+```bash
+python -m app.demo seed     # add demo assets
+python -m app.demo clear    # remove them again
+```
+
+After pulling changes that touch `backend/migrations/`, run
+`alembic upgrade head` again.
 
 ### Running tests and checks
 
@@ -83,7 +105,7 @@ The same checks run automatically on GitHub for every push and pull request.
 | Phase | Feature | Status |
 |---|---|---|
 | 0 | Foundation: configuration, database layer, error handling, tests, CI | ✅ Done |
-| 1 | Asset inventory and authorized-scope registry | Planned |
+| 1 | Asset inventory and authorized-scope registry | ✅ Done |
 | 2 | Network scanning with Nmap | Planned |
 | 3 | Vulnerability assessment (CVE matching, OpenVAS/Greenbone) | Planned |
 | 4 | Risk assessment and remediation guidance | Planned |

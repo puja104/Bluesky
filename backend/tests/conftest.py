@@ -9,8 +9,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+import app.models  # noqa: F401  (registers every table)
 from app.core.config import Settings
+from app.db.base import Base
+from app.db.session import build_engine, build_session_factory
 from app.main import create_app
 
 
@@ -25,5 +29,16 @@ def test_settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def client(test_settings: Settings) -> Iterator[TestClient]:
-    with TestClient(create_app(test_settings)) as test_client:
+    app = create_app(test_settings)
+    Base.metadata.create_all(app.state.engine)
+    with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def db_session(test_settings: Settings) -> Iterator[Session]:
+    engine = build_engine(test_settings)
+    Base.metadata.create_all(engine)
+    with build_session_factory(engine)() as session:
+        yield session
+    engine.dispose()

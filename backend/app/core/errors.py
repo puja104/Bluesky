@@ -10,7 +10,14 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.core.exceptions import SecureStartError
+
 logger = logging.getLogger("securestart.errors")
+
+
+async def domain_error_handler(request: Request, exc: SecureStartError) -> JSONResponse:
+    # Messages of domain errors are written to be shown to users.
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
 
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -22,4 +29,5 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(SecureStartError, domain_error_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)
