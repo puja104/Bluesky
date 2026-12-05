@@ -1,7 +1,19 @@
 # SecureStart architecture
 
-This document explains how the backend is organised and why. It is updated
+This document explains how SecureStart is organised and why. It is updated
 as each development phase adds features.
+
+```
+Browser ──▶ frontend/ (React, Vite)  ──/api/v1──▶  backend/ (FastAPI)  ──▶ SQLite
+                                                      │
+                                                      ├─▶ Nmap (local process)
+                                                      └─▶ NVD CVE API (HTTPS)
+```
+
+The frontend only talks to the backend's JSON API; it holds no data of its
+own. In development, Vite serves the UI on port 5173 and forwards `/api`
+requests to the backend on port 8000. See
+[features/dashboard.md](features/dashboard.md).
 
 ## Layers
 
@@ -140,6 +152,11 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 - **Secrets stay secret.** The NVD API key is a `SecretStr` setting, sent
   only to NVD and never logged or returned.
 - **Restricted CORS.** Only configured origins, methods and headers are allowed.
+- **Safe rendering in the UI.** React escapes all text; the UI never injects
+  HTML. Links from NVD data are rendered only if they are `http(s)` and open
+  with `rel="noopener noreferrer"`.
+- **Demo data is always visible as such.** The UI shows a banner whenever
+  demo data exists and a *Demo* badge on every demo asset and finding.
 - **Security linting.** Ruff runs the Bandit (`S`) rule set in CI.
 - **Health checks that tell the truth.** `/health` returns 503 if the
   database is unreachable.
@@ -156,3 +173,4 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 | | `/api/v1/scans...` | Network scanning, see [features/scanning.md](features/scanning.md) |
 | | `/api/v1/assessments...`, `/api/v1/findings...`, `/api/v1/vulnerabilities/{cve}` | Vulnerability assessment, see [features/vulnerabilities.md](features/vulnerabilities.md) |
 | | `/api/v1/findings/{id}/risk`, `/api/v1/assets/{id}/risk`, `/api/v1/risk/summary` | Risk assessment, see [features/risk.md](features/risk.md) |
+| GET | `/api/v1/overview` | Data counts and the demo-data flag for the dashboard, see [features/dashboard.md](features/dashboard.md) |

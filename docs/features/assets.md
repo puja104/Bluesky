@@ -61,14 +61,31 @@ The response is `{"items": [...], "total": 42, "limit": 50, "offset": 0}`.
 To try SecureStart without scanning anything:
 
 ```bash
-python -m app.demo seed     # add 8 demo assets
-python -m app.demo clear    # remove demo assets only
+python -m app.demo seed     # add 8 demo assets and 7 demo findings
+python -m app.demo clear    # remove demo assets and their findings only
 ```
 
 Demo assets use only IP ranges reserved for documentation (RFC 5737:
 `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), `.example`
 hostnames, and the note "DEMO DATA". They never create scope entries, so
 they cannot authorize a scan.
+
+**Demo findings** pair two of these fictional devices with **real CVE
+records** (Apache httpd 2.4.49 on `demo-web`, an OpenSSH Debian build on
+`demo-mail`). The records are NVD API responses saved word for word in
+`backend/app/demo_data/nvd/`, and a test checks that NVD's own
+affected-version ranges cover each demo version. So the descriptions, scores,
+CISA KEV status and advisory links are genuine; only the claim that a demo
+device runs that software is invented. Demo findings have `source = "demo"`.
+One is marked as an accepted risk to show how statuses work.
+
+- A CVE that is already in the database (for example from a real
+  assessment) is left as it is, so demo seeding never replaces fresher NVD
+  data.
+- Demo assets were never scanned or assessed, so the dashboard reports the
+  ones without findings as **not assessed**.
+- `clear` removes demo findings and demo assets; the CVE records stay,
+  because they are real data that real findings may share.
 
 ## Where the code is
 

@@ -106,6 +106,9 @@ def _finding_entry(finding: Finding, result: RiskResult) -> dict:
     return {
         "finding_id": finding.id,
         "asset_id": finding.asset_id,
+        "asset_ip": finding.asset.ip_address,
+        "asset_hostname": finding.asset.hostname,
+        "source": finding.source,
         "cve_id": vulnerability.cve_id,
         "severity": vulnerability.severity,
         "cvss_score": vulnerability.cvss_score,

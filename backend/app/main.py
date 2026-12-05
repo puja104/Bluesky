@@ -14,7 +14,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import __version__
-from app.api.routes import assessments, assets, findings, health, risk, scans, scope
+from app.api.routes import (
+    assessments,
+    assets,
+    findings,
+    health,
+    overview,
+    risk,
+    scans,
+    scope,
+)
 from app.core.background import BackgroundExecutor
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
@@ -84,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(assessments.router, prefix=API_PREFIX)
     app.include_router(findings.router, prefix=API_PREFIX)
     app.include_router(risk.router, prefix=API_PREFIX)
+    app.include_router(overview.router, prefix=API_PREFIX)
 
     return app
 

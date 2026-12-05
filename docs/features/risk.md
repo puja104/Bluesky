@@ -113,7 +113,9 @@ towards risk.
 `GET /api/v1/risk/summary` gives the overall picture used by the dashboard:
 asset counts by risk level (including `none` and `not_assessed`), open
 findings by risk level, actively exploited findings, findings by status, the
-ten findings to **fix first**, and the riskiest assets.
+ten findings to **fix first**, and the riskiest assets. Each finding in it
+also carries the asset's hostname and IP address and its `source`, so the
+dashboard can mark demo data.
 
 ## Findings list
 

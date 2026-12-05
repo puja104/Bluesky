@@ -36,6 +36,9 @@ class FindingRiskRead(OutputModel):
 class RiskFindingSummary(OutputModel):
     finding_id: int
     asset_id: int
+    asset_ip: str
+    asset_hostname: str | None
+    source: DataSource = Field(description="'demo' marks demonstration data, not a real result.")
     cve_id: str
     severity: Severity
     cvss_score: float | None
