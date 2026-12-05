@@ -5,10 +5,10 @@ helps identify, assess and manage security vulnerabilities in an IT
 environment: discovering network assets, scanning for exposed services,
 matching them to known vulnerabilities, scoring risk and recommending fixes.
 
-> **Status:** early development. Phases 0–5 (backend foundation, asset
-> inventory, authorized scope, Nmap scanning, vulnerability assessment, risk
-> assessment with remediation guidance, and the web dashboard) are complete.
-> See the [roadmap](#roadmap).
+> **Status:** Phases 0–6 are complete: backend foundation, asset inventory,
+> authorized scope, Nmap scanning, vulnerability assessment, risk assessment
+> with remediation guidance, the web dashboard and downloadable reports. See
+> the [roadmap](#roadmap).
 
 ![SecureStart dashboard, with demo data and a real scan of localhost](docs/screenshots/dashboard.png)
 
@@ -32,6 +32,7 @@ are always distinguishable.
 | Scanning | Nmap; OpenVAS/Greenbone where practical (planned) |
 | Vulnerability data | NIST NVD CVE API 2.0, including CISA KEV status |
 | Frontend | React 19, TypeScript, Vite, Recharts |
+| Reports | fpdf2 (PDF), Jinja2 (HTML), CSV |
 | Quality | pytest, Ruff (including Bandit security rules), Vitest, Testing Library, GitHub Actions |
 
 ## Project structure
@@ -51,6 +52,7 @@ backend/
     scanning/        Nmap profiles, runner and XML parser
     vulnerabilities/ CPE conversion and the NVD API client
     risk/            Risk scoring, explanations and remediation guidance
+    reports/         PDF, HTML and CSV security reports
   migrations/        Database schema migrations (Alembic)
   tests/             Automated tests
   requirements.txt   Runtime dependencies
@@ -62,7 +64,7 @@ frontend/
   src/
     api/             API client, data hook and response types
     components/      Charts, badges and shared UI
-    pages/           Dashboard, findings, assets, scans, scope
+    pages/           Dashboard, findings, assets, scans, scope, reports
 ```
 
 See [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
@@ -77,6 +79,7 @@ See [docs/architecture.md](docs/architecture.md) for how the pieces fit together
 | Vulnerability assessment (CVE matching via NVD) | [docs/features/vulnerabilities.md](docs/features/vulnerabilities.md) |
 | Risk assessment and remediation guidance | [docs/features/risk.md](docs/features/risk.md) |
 | Security dashboard (web interface) | [docs/features/dashboard.md](docs/features/dashboard.md) |
+| Downloadable security reports (PDF, HTML, CSV) | [docs/features/reports.md](docs/features/reports.md) |
 
 ## Getting started
 
@@ -156,5 +159,5 @@ The same checks run automatically on GitHub for every push and pull request.
 | 3 | Vulnerability assessment (CVE matching via NVD) | ✅ Done |
 | 4 | Risk assessment and remediation guidance | ✅ Done |
 | 5 | Security dashboard (React) | ✅ Done |
-| 6 | Downloadable assessment reports | Planned |
+| 6 | Downloadable assessment reports | ✅ Done |
 | Later | Optional OpenVAS/Greenbone connector | Planned |

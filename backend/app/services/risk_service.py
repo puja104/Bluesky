@@ -62,7 +62,7 @@ def _open_findings(db: Session, asset_id: int | None = None) -> list[Finding]:
     return findings
 
 
-def _assessed_asset_ids(db: Session) -> set[int]:
+def assessed_asset_ids(db: Session) -> set[int]:
     """Assets whose services were scanned and assessed at least once."""
     completed = exists().where(
         Assessment.scan_id == ScanHost.scan_id, Assessment.status == JobStatus.COMPLETED
@@ -73,14 +73,14 @@ def _assessed_asset_ids(db: Session) -> set[int]:
 
 def asset_risk(db: Session, asset_id: int) -> dict:
     asset = asset_service.get_asset(db, asset_id)
-    assessed = asset_id in _assessed_asset_ids(db)
+    assessed = asset_id in assessed_asset_ids(db)
     ranked = rank_by_risk(_open_findings(db, asset_id))
-    return _asset_entry(asset, assessed, ranked) | {
+    return asset_entry(asset, assessed, ranked) | {
         "top_findings": [_finding_entry(f, r) for f, r in ranked[:TOP_FINDINGS]],
     }
 
 
-def _asset_entry(asset: Asset, assessed: bool, ranked: list[tuple[Finding, RiskResult]]) -> dict:
+def asset_entry(asset: Asset, assessed: bool, ranked: list[tuple[Finding, RiskResult]]) -> dict:
     counts = Counter(result.level.value for _f, result in ranked)
     if ranked:
         risk_level = ranked[0][1].level.value
@@ -125,13 +125,13 @@ def _finding_entry(finding: Finding, result: RiskResult) -> dict:
 def risk_summary(db: Session) -> dict:
     """Organisation-wide view: what to fix first, and which assets need attention."""
     assets = list(db.scalars(select(Asset).order_by(Asset.id)))
-    assessed_ids = _assessed_asset_ids(db)
+    assessed_ids = assessed_asset_ids(db)
     ranked = rank_by_risk(_open_findings(db))
 
     per_asset: dict[int, list[tuple[Finding, RiskResult]]] = {a.id: [] for a in assets}
     for finding, result in ranked:
         per_asset[finding.asset_id].append((finding, result))
-    asset_entries = [_asset_entry(a, a.id in assessed_ids, per_asset[a.id]) for a in assets]
+    asset_entries = [asset_entry(a, a.id in assessed_ids, per_asset[a.id]) for a in assets]
 
     asset_levels = Counter(entry["risk_level"] for entry in asset_entries)
     finding_levels = Counter(result.level.value for _f, result in ranked)

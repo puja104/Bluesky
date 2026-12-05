@@ -10,6 +10,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { FindingDetailPage } from "./pages/FindingDetailPage";
 import { FindingsPage } from "./pages/FindingsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { ScansPage } from "./pages/ScansPage";
 import { ScopePage } from "./pages/ScopePage";
 
@@ -19,6 +20,7 @@ const NAV = [
   { to: "/assets", label: "Assets" },
   { to: "/scans", label: "Scans" },
   { to: "/scope", label: "Authorized scope" },
+  { to: "/reports", label: "Reports" },
 ];
 
 export function App() {
@@ -53,6 +55,7 @@ export function App() {
           <Route path="/assets/:id" element={<AssetDetailPage />} />
           <Route path="/scans" element={<ScansPage />} />
           <Route path="/scope" element={<ScopePage />} />
+          <Route path="/reports" element={<ReportsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

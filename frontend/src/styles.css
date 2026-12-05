@@ -151,6 +151,8 @@ button, .button {
 button:hover { background: var(--surface-sunken); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 button.primary:hover { filter: brightness(1.08); }
+a.primary-link { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+a.primary-link:hover { filter: brightness(1.08); }
 button.link { border: none; background: none; padding: 0; color: var(--accent-text); font-size: 0.85rem; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }

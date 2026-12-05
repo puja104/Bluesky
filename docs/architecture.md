@@ -34,6 +34,8 @@ scanning/        Nmap integration: fixed scan profiles, the process runner
 vulnerabilities/ CPE conversion and the NVD API client.
 risk/            Risk scoring, plain-language explanations and remediation
                  recommendations (pure functions, no database access).
+reports/         Security reports: a builder collects the data once, then
+                 PDF, HTML and CSV renderers format it.
 schemas/         Pydantic models describing what the API accepts and returns.
 core/            Configuration, logging, error handling.
 ```
@@ -155,6 +157,10 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 - **Safe rendering in the UI.** React escapes all text; the UI never injects
   HTML. Links from NVD data are rendered only if they are `http(s)` and open
   with `rel="noopener noreferrer"`.
+- **Safe report output.** HTML reports are autoescaped and only link to
+  `http(s)` URLs; CSV cells that could run as spreadsheet formulas are
+  neutralised; reports are sent with `Cache-Control: no-store`. See
+  [features/reports.md](features/reports.md).
 - **Demo data is always visible as such.** The UI shows a banner whenever
   demo data exists and a *Demo* badge on every demo asset and finding.
 - **Security linting.** Ruff runs the Bandit (`S`) rule set in CI.
@@ -173,4 +179,5 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 | | `/api/v1/scans...` | Network scanning, see [features/scanning.md](features/scanning.md) |
 | | `/api/v1/assessments...`, `/api/v1/findings...`, `/api/v1/vulnerabilities/{cve}` | Vulnerability assessment, see [features/vulnerabilities.md](features/vulnerabilities.md) |
 | | `/api/v1/findings/{id}/risk`, `/api/v1/assets/{id}/risk`, `/api/v1/risk/summary` | Risk assessment, see [features/risk.md](features/risk.md) |
+| GET | `/api/v1/reports/security` | Security report as PDF, HTML or CSV, see [features/reports.md](features/reports.md) |
 | GET | `/api/v1/overview` | Data counts and the demo-data flag for the dashboard, see [features/dashboard.md](features/dashboard.md) |

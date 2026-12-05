@@ -23,9 +23,10 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
-# Network scan results and generated reports (may contain real network data)
+# Network scan results and saved reports (may contain real network data).
+# Anchored to the repository root so the backend/app/reports/ code is not ignored.
 scans/
-reports/
+/reports/
 
 # Frontend dependencies
 node_modules/
