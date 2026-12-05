@@ -34,6 +34,7 @@ Open http://localhost:5173. Vite forwards `/api` requests to the backend at
 | **Assets** (`/assets`) | The inventory, searchable and filterable by source and importance | `GET /assets` |
 | **Asset detail** (`/assets/{id}`) | The asset's open findings, risk, details and the services from its latest scan. Changing its importance re-scores its findings immediately | `GET /assets/{id}`, `GET /assets/{id}/risk`, `GET /assets/{id}/services`, `PATCH /assets/{id}` |
 | **Scans** (`/scans`) | Start a scan of a target inside the authorized scope, follow its progress, then start a vulnerability assessment of the results | `GET/POST /scans`, `GET/POST /assessments` |
+| **Reports** (`/reports`) | Download the security report as PDF, HTML or CSV, with an optional organisation name; demo data only if you tick the box. See [reports.md](reports.md) | `GET /reports/security` |
 | **Authorized scope** (`/scope`) | The networks you may scan, and a form to add one, which requires ticking the authorization confirmation | `GET/POST /scope` |
 
 Running scans and assessments are checked every three seconds until they

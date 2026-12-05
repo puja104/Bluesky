@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ text.TITLE }}{% if report.organisation %}: {{ report.organisation }}{% endif %}</title>
+<style>
+  :root { --ink: #191919; --muted: #666666; --rule: #e7e7e7; --base: #c2c2c2; --demo-bg: #fff4d6; --demo-border: #e8c766; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; line-height: 1.5; font-size: 14px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--base); }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .demo-banner { background: var(--demo-bg); border: 1px solid var(--demo-border); padding: 10px 14px; border-radius: 6px; margin: 16px 0; font-weight: 600; }
+  .demo { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 9px; background: var(--demo-bg); border: 1px solid var(--demo-border); }
+  .note { background: #f3f3f3; padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--base); padding: 6px 8px; }
+  td { border-bottom: 1px solid var(--rule); padding: 6px 8px; vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .level { white-space: nowrap; font-weight: 600; }
+  .level svg { vertical-align: -2px; margin-right: 4px; }
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .figure { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+  .figure b { display: block; font-size: 24px; }
+  .finding { border: 1px solid var(--rule); border-radius: 8px; padding: 4px 16px 12px; margin: 16px 0; break-inside: avoid-page; }
+  .finding h3 { margin-top: 12px; }
+  .kev { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 9px; border: 1px solid #dc3c3d; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 8px 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  ol.recs li { margin-bottom: 8px; }
+  .basis { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  a { color: #1b64be; overflow-wrap: anywhere; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  footer { margin-top: 48px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; }
+  @media print { body { padding: 0; max-width: none; } h2 { break-after: avoid; } .finding { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+{% macro level(name) -%}
+<span class="level">
+{%- set c = colours.get(name, "#c2c2c2") -%}
+<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+{%- if name == "critical" %}<polygon points="5,0.5 11,0.5 15.5,5 15.5,11 11,15.5 5,15.5 0.5,11 0.5,5" fill="{{ c }}"/><path d="M8 4v4.8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1.15" fill="#fff"/>
+{%- elif name == "high" %}<polygon points="8,1 15.5,14.5 0.5,14.5" fill="{{ c }}"/>
+{%- elif name == "medium" %}<polygon points="8,0.5 15.5,8 8,15.5 0.5,8" fill="{{ c }}"/>
+{%- elif name == "low" %}<circle cx="8" cy="8" r="4.5" fill="{{ c }}"/>
+{%- elif name == "none" %}<circle cx="8" cy="8" r="7.5" fill="{{ c }}"/>
+{%- else %}<circle cx="8" cy="8" r="6" fill="none" stroke="#9c9c9c" stroke-width="2"/>{% endif -%}
+</svg>{{ name | level_label }}</span>
+{%- endmacro %}
+
+{% macro link(url, label=None) -%}
+{%- set href = url | safe_url -%}
+{%- if href %}<a href="{{ href }}" rel="noopener noreferrer">{{ label or url }}</a>{% else %}{{ label or url }}{% endif -%}
+{%- endmacro %}
+
+<header>
+  <h1>{{ text.TITLE }}</h1>
+  {% if report.organisation %}<div><strong>{{ report.organisation }}</strong></div>{% endif %}
+  <div class="muted">Generated {{ report.generated_at | datetime }} by SecureStart {{ report.app_version }}</div>
+  <p class="small muted">{{ text.CONFIDENTIAL }}</p>
+  {% if report.includes_demo %}<div class="demo-banner" role="note">⚠ {{ text.DEMO_WARNING }}</div>{% endif %}
+  {% if demo_note %}<div class="note small">{{ demo_note }}</div>{% endif %}
+</header>
+
+<h2>1. Executive summary</h2>
+<p>Overall risk: {{ level(report.overall_level) }}</p>
+{% for line in report.summary_sentences() %}<p>{{ line }}</p>{% endfor %}
+<div class="figures">
+  <div class="figure"><b>{{ report.open_findings | length }}</b>open findings</div>
+  <div class="figure"><b>{{ report.known_exploited_open }}</b>actively exploited</div>
+  <div class="figure"><b>{{ report.assets_assessed }} of {{ report.assets | length }}</b>assets assessed</div>
+  <div class="figure"><b>{{ report.scans | length }}</b>completed scans</div>
+</div>
+<table>
+  <thead><tr><th>Risk level</th><th class="num">Open findings</th><th class="num">Assets</th></tr></thead>
+  <tbody>
+  {% for name in levels %}
+    <tr><td>{{ level(name) }}</td>
+        <td class="num">{{ report.open_by_level.get(name, "—") }}</td>
+        <td class="num">{{ report.assets_by_level.get(name, 0) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>2. Priority actions</h2>
+{% if report.priority_actions %}
+<p class="muted">Each action is one update that addresses every listed vulnerability in that service. Highest risk first.</p>
+<table>
+  <thead><tr><th>#</th><th>Action</th><th>Highest risk</th><th class="num">Actively exploited</th><th>CVEs</th></tr></thead>
+  <tbody>
+  {% for a in report.priority_actions %}
+    <tr><td class="num">{{ loop.index }}</td>
+        <td>{{ a.action }}{% if a.version %} <span class="muted small">Found: {{ a.product }} {{ a.version }}</span>{% endif %} {% if a.is_demo %}<span class="demo">DEMO</span>{% endif %}</td>
+        <td>{{ level(a.highest_level) }} {{ "%.1f" | format(a.highest_score) }}</td>
+        <td class="num">{{ a.known_exploited }}</td>
+        <td class="small">{{ a.cve_ids | join(", ") }}{% if a.more_cves %} and {{ a.more_cves }} more{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>No open findings, so no actions are needed.</p>{% endif %}
+
+<h2>3. Assets</h2>
+{% if report.assets %}
+<table>
+  <thead><tr><th>Asset</th><th>Type</th><th>Importance</th><th>Risk</th><th class="num">Open</th><th class="num">Exploited</th></tr></thead>
+  <tbody>
+  {% for e in report.assets %}
+    <tr><td><strong>{{ e.hostname or e.ip_address }}</strong>{% if e.hostname %}<div class="small muted">{{ e.ip_address }}</div>{% endif %}
+            {% if e.source == "demo" %}<span class="demo">DEMO</span>{% endif %}</td>
+        <td>{{ e.asset.device_type.value.replace("_", " ") }}</td>
+        <td>{{ e.criticality.value }}</td>
+        <td>{{ level(e.risk_level) }}{% if e.risk_score is not none %} {{ "%.1f" | format(e.risk_score) }}{% endif %}</td>
+        <td class="num">{{ e.open_findings }}</td>
+        <td class="num">{{ e.known_exploited_open }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>No assets recorded.</p>{% endif %}
+
+<h2>4. Findings in detail</h2>
+{% if not report.open_findings %}<p>No open findings.</p>{% endif %}
+{% for d in report.open_findings %}
+{% set f = d.finding %}{% set v = f.vulnerability %}
+<section class="finding">
+  <h3>{{ loop.index }}. {{ v.cve_id }} {% if v.known_exploited %}<span class="kev">Actively exploited</span>{% endif %} {% if d.is_demo %}<span class="demo">DEMO</span>{% endif %}</h3>
+  <div>{{ level(d.risk.level.value) }} risk {{ "%.1f" | format(d.risk.score) }} ·
+    {{ [f.product, f.version] | select | join(" ") or "Unknown software" }} on {{ f.asset.hostname or f.asset.ip_address }} ({{ f.asset.ip_address }}), port {{ f.port }}/{{ f.protocol }}</div>
+  <h4>Why it matters</h4>
+  <ul>{% for line in d.explanation %}<li>{{ line }}</li>{% endfor %}</ul>
+  <h4>How the risk score was worked out</h4>
+  <table><tbody>{% for factor in d.risk.factors %}<tr><td>{{ factor.name }}<div class="small muted">{{ factor.explanation }}</div></td><td class="num"><strong>{{ factor.effect }}</strong></td></tr>{% endfor %}</tbody></table>
+  <h4>What to do</h4>
+  <ol class="recs">
+  {% for r in d.recommendations %}
+    <li><div class="basis">{{ r.basis | basis_label }}</div><strong>{{ r.action }}</strong><div>{{ r.detail }}</div>
+      {% if r.links %}<ul class="small">{% for url in r.links %}<li>{{ link(url) }}</li>{% endfor %}</ul>{% endif %}</li>
+  {% endfor %}
+  </ol>
+  <h4>NVD record</h4>
+  <p class="small">{{ v.description or "NVD has not published a description." }}</p>
+  <dl class="small">
+    <dt>CVSS</dt><dd>{% if v.cvss_score is not none %}{{ v.cvss_score }} (v{{ v.cvss_version }}) <code>{{ v.cvss_vector }}</code>{% else %}Not scored{% endif %}</dd>
+    <dt>Weakness</dt><dd>{{ v.cwe_ids | join(", ") or "—" }}</dd>
+    <dt>Evidence</dt><dd>{{ f.cpe23 }}, {{ f.confidence.value }} confidence{% if f.scan_id %}, scan #{{ f.scan_id }}{% endif %}, first seen {{ f.first_detected_at | date }}</dd>
+    <dt>Record</dt><dd>{{ link(v.nvd_url) }}</dd>
+  </dl>
+</section>
+{% endfor %}
+
+<h2>5. Accepted risks and false positives</h2>
+{% if report.accepted_or_dismissed %}
+<table>
+  <thead><tr><th>CVE</th><th>Asset</th><th>Status</th><th>Reason given</th></tr></thead>
+  <tbody>
+  {% for f in report.accepted_or_dismissed %}
+    <tr><td>{{ f.vulnerability.cve_id }} {% if f.source == "demo" or f.asset.source == "demo" %}<span class="demo">DEMO</span>{% endif %}</td>
+        <td>{{ f.asset.hostname or f.asset.ip_address }} port {{ f.port }}</td>
+        <td>{{ f.status | status_label }}</td>
+        <td>{{ f.status_note or "—" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>None.</p>{% endif %}
+<p class="small muted">{{ report.resolved_count }} finding{{ "" if report.resolved_count == 1 else "s" }} resolved (fixed, or no longer detected).</p>
+
+<h2>6. Scope and scans</h2>
+<h3>Authorized scope</h3>
+{% if report.scope %}
+<table>
+  <thead><tr><th>Network</th><th>Name</th><th>Authorized by</th><th>Reference</th><th>Authorized on</th></tr></thead>
+  <tbody>{% for s in report.scope %}<tr><td><code>{{ s.cidr }}</code></td><td>{{ s.name }}</td><td>{{ s.authorized_by }}</td><td>{{ s.authorization_reference or "—" }}</td><td>{{ s.authorized_at | date }}</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p>No networks are in the authorized scope.</p>{% endif %}
+<h3>Completed scans</h3>
+{% if report.scans %}
+<table>
+  <thead><tr><th>#</th><th>Target</th><th>Profile</th><th>Finished</th><th class="num">Hosts up</th><th class="num">Open ports</th><th>Command</th></tr></thead>
+  <tbody>{% for s in report.scans %}<tr><td class="num">{{ s.id }}</td><td><code>{{ s.target }}</code></td><td>{{ s.profile.value }}</td><td>{{ s.finished_at | datetime }}</td><td class="num">{{ s.hosts_up if s.hosts_up is not none else "—" }}</td><td class="num">{{ s.open_ports if s.open_ports is not none else "—" }}</td><td class="small"><code>{{ s.command_line or "—" }}</code></td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p>No scans have been completed.</p>{% endif %}
+
+<h2>7. Methodology and limitations</h2>
+{% for heading, paragraph in methodology %}<h3>{{ heading }}</h3><p>{{ paragraph }}</p>{% endfor %}
+
+<footer>{{ text.TITLE }} · SecureStart {{ report.app_version }} · {{ report.generated_at | datetime }}{% if report.includes_demo %} · CONTAINS DEMONSTRATION DATA{% endif %}</footer>
+</body>
+</html>

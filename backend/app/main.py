@@ -20,6 +20,7 @@ from app.api.routes import (
     findings,
     health,
     overview,
+    reports,
     risk,
     scans,
     scope,
@@ -94,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(findings.router, prefix=API_PREFIX)
     app.include_router(risk.router, prefix=API_PREFIX)
     app.include_router(overview.router, prefix=API_PREFIX)
+    app.include_router(reports.router, prefix=API_PREFIX)
 
     return app
 
