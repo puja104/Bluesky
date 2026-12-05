@@ -7,8 +7,9 @@ PostgreSQL only requires changing ``SECURESTART_DATABASE_URL``.
 """
 
 from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -44,3 +45,7 @@ def get_db(request: Request) -> Iterator[Session]:
     session_factory: sessionmaker[Session] = request.app.state.session_factory
     with session_factory() as session:
         yield session
+
+
+# Shorthand for route signatures: ``def route(db: DbSession): ...``
+DbSession = Annotated[Session, Depends(get_db)]

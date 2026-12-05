@@ -44,6 +44,7 @@ with safe placeholder values. Real `.env` files are gitignored.
 | `SECURESTART_ENVIRONMENT` | `development` | `development`, `test` or `production` |
 | `SECURESTART_LOG_LEVEL` | `INFO` | Logging verbosity |
 | `SECURESTART_DATABASE_URL` | `backend/securestart.db` (SQLite) | Any SQLAlchemy URL, e.g. PostgreSQL later |
+| `SECURESTART_MAX_SCOPE_ADDRESSES` | `65536` | Largest network allowed in the authorized scope |
 | `SECURESTART_CORS_ORIGINS` | `["http://localhost:5173"]` | Browser origins allowed to call the API |
 
 ## Database
@@ -51,8 +52,40 @@ with safe placeholder values. Real `.env` files are gitignored.
 SQLAlchemy 2.x is used for all database access, so moving from SQLite to
 PostgreSQL is a configuration change rather than a rewrite. On SQLite,
 foreign-key enforcement is switched on for every connection (it is off by
-default). Schema migrations (Alembic) will be introduced in Phase 1, together
-with the first tables.
+default).
+
+- **Timestamps** use the `UTCDateTime` column type (`app/db/types.py`): always
+  timezone-aware and in UTC, on SQLite as well as PostgreSQL.
+- **Enumerations** (device type, criticality, data source) are stored as
+  plain strings, which keeps the schema portable.
+- **Constraint names** follow a fixed naming convention (`app/db/base.py`),
+  so future migrations can alter them reliably.
+
+### Migrations
+
+The database schema is managed with Alembic (`backend/migrations/`).
+
+```bash
+alembic upgrade head                                  # create or update the database
+alembic revision --autogenerate -m "describe change"  # after changing a model
+```
+
+A test (`tests/test_migrations.py`) fails if the models and migrations ever
+drift apart, and checks that migrations can be rolled back.
+
+## Errors
+
+Services raise domain errors (`app/core/exceptions.py`) rather than HTTP
+errors, so business logic does not depend on FastAPI:
+
+| Error | HTTP status |
+|---|---|
+| `NotFoundError` | 404 |
+| `ConflictError` (for example a duplicate IP address) | 409 |
+| `InvalidInputError` | 422 |
+
+All errors are returned as `{"detail": ...}`. Request validation errors
+(wrong types, unknown fields, values too long) are also 422.
 
 ## Security measures in place
 
@@ -61,6 +94,14 @@ with the first tables.
   they may contain real network data.
 - **No internal details in errors.** Unexpected exceptions are logged on the
   server; the client only receives `{"detail": "An internal error occurred."}`.
+- **Strict input validation.** Request bodies reject unknown fields; IP
+  addresses, networks, hostnames and MAC addresses are validated and
+  normalised; text fields have length limits.
+- **Authorized scope.** Networks must be registered, with an explicit
+  authorization confirmation, before they can be scanned (see
+  [features/scope.md](features/scope.md)).
+- **Data provenance.** Every asset records its `source`; the API can only
+  create `manual` assets, so scan results cannot be faked.
 - **Restricted CORS.** Only configured origins, methods and headers are allowed.
 - **Security linting.** Ruff runs the Bandit (`S`) rule set in CI.
 - **Health checks that tell the truth.** `/health` returns 503 if the
@@ -73,3 +114,5 @@ with the first tables.
 | GET | `/` | Welcome message |
 | GET | `/health` | `200 {"status": "healthy", "database": "ok"}`, or `503` if the database is unavailable |
 | GET | `/docs` | Interactive API documentation (Swagger UI) |
+| | `/api/v1/scope...` | Authorized scope, see [features/scope.md](features/scope.md) |
+| | `/api/v1/assets...` | Asset inventory, see [features/assets.md](features/assets.md) |

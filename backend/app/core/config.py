@@ -32,6 +32,9 @@ class Settings(BaseSettings):
 
     database_url: str = DEFAULT_DATABASE_URL
 
+    # Largest network that can be added to the authorized scope (a /16 in IPv4).
+    max_scope_addresses: int = Field(default=65_536, ge=1, le=16_777_216)
+
     # Origins allowed to call the API from a browser (the React dev server by
     # default). Never use "*" together with credentials.
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
