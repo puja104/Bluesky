@@ -1,0 +1,47 @@
+"""Application settings.
+
+All configuration is read from environment variables (prefixed with
+``SECURESTART_``) or from a local ``.env`` file. Nothing sensitive is
+hard-coded here; see ``backend/.env.example`` for the available options.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/ directory, so the default SQLite file location does not depend on
+# the directory the server happens to be started from.
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_DATABASE_URL = f"sqlite:///{BACKEND_DIR / 'securestart.db'}"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="SECURESTART_",
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "SecureStart API"
+    environment: Literal["development", "test", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+
+    database_url: str = DEFAULT_DATABASE_URL
+
+    # Origins allowed to call the API from a browser (the React dev server by
+    # default). Never use "*" together with credentials.
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the cached settings instance."""
+    return Settings()
