@@ -22,8 +22,11 @@ def create_scan(data: ScanCreate, request: Request, db: DbSession, settings: App
     Returns immediately with status ``pending``; poll ``GET /scans/{id}``
     for progress and results.
     """
-    scan = scan_service.create_scan(db, data, settings, request.app.state.scan_runner)
-    request.app.state.scan_executor.submit(scan.id)
+    state = request.app.state
+    scan = scan_service.create_scan(db, data, settings, state.scan_runner)
+    state.scan_executor.submit(
+        scan_service.execute_scan, state.session_factory, scan.id, state.scan_runner, settings
+    )
     db.refresh(scan)
     return scan
 

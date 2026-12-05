@@ -5,9 +5,9 @@ helps identify, assess and manage security vulnerabilities in an IT
 environment: discovering network assets, scanning for exposed services,
 matching them to known vulnerabilities, scoring risk and recommending fixes.
 
-> **Status:** early development. Phases 0–2 (backend foundation, asset
-> inventory, authorized scope and Nmap scanning) are complete. See the
-> [roadmap](#roadmap).
+> **Status:** early development. Phases 0–3 (backend foundation, asset
+> inventory, authorized scope, Nmap scanning and vulnerability assessment)
+> are complete. See the [roadmap](#roadmap).
 
 ## ⚠️ Authorized use only
 
@@ -27,6 +27,7 @@ are always distinguishable.
 | Backend API | Python 3.11+, FastAPI |
 | Database | SQLAlchemy 2.x, SQLite (PostgreSQL later) |
 | Scanning | Nmap; OpenVAS/Greenbone where practical (planned) |
+| Vulnerability data | NIST NVD CVE API 2.0, including CISA KEV status |
 | Frontend | React (planned) |
 | Quality | pytest, Ruff (including Bandit security rules), GitHub Actions |
 
@@ -43,7 +44,8 @@ backend/
     models/          Database tables
     schemas/         Request/response validation
     services/        Business logic
-    scanning/        Nmap profiles, runner, XML parser, background executor
+    scanning/        Nmap profiles, runner and XML parser
+    vulnerabilities/ CPE conversion and the NVD API client
   migrations/        Database schema migrations (Alembic)
   tests/             Automated tests
   requirements.txt   Runtime dependencies
@@ -63,11 +65,15 @@ See [docs/architecture.md](docs/architecture.md) for how the pieces fit together
 | Authorized scope: the networks you may scan | [docs/features/scope.md](docs/features/scope.md) |
 | Asset inventory | [docs/features/assets.md](docs/features/assets.md) |
 | Network scanning with Nmap | [docs/features/scanning.md](docs/features/scanning.md) |
+| Vulnerability assessment (CVE matching via NVD) | [docs/features/vulnerabilities.md](docs/features/vulnerabilities.md) |
 
 ## Getting started
 
-Requires Python 3.11 or newer, and [Nmap](https://nmap.org/download.html)
-for scanning. Commands are run from the `backend/` folder.
+Requires Python 3.11 or newer, [Nmap](https://nmap.org/download.html)
+for scanning, and internet access to the NVD API for vulnerability
+assessment (an optional free
+[NVD API key](https://nvd.nist.gov/developers/request-an-api-key) makes it
+faster; put it in `backend/.env`). Commands are run from the `backend/` folder.
 
 ```bash
 cd backend
@@ -112,7 +118,8 @@ The same checks run automatically on GitHub for every push and pull request.
 | 0 | Foundation: configuration, database layer, error handling, tests, CI | ✅ Done |
 | 1 | Asset inventory and authorized-scope registry | ✅ Done |
 | 2 | Network scanning with Nmap | ✅ Done |
-| 3 | Vulnerability assessment (CVE matching, OpenVAS/Greenbone) | Planned |
+| 3 | Vulnerability assessment (CVE matching via NVD) | ✅ Done |
 | 4 | Risk assessment and remediation guidance | Planned |
 | 5 | Security dashboard (React) | Planned |
 | 6 | Downloadable assessment reports | Planned |
+| Later | Optional OpenVAS/Greenbone connector | Planned |

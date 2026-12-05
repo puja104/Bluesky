@@ -17,8 +17,9 @@ services/        Business logic: scanning, vulnerability matching, risk scoring.
    ▼
 models/ + db/    SQLAlchemy models and database sessions.
 
-scanning/        Nmap integration: fixed scan profiles, the process runner,
-                 the XML parser and the background executor.
+scanning/        Nmap integration: fixed scan profiles, the process runner
+                 and the XML parser.
+vulnerabilities/ CPE conversion and the NVD API client.
 schemas/         Pydantic models describing what the API accepts and returns.
 core/            Configuration, logging, error handling.
 ```
@@ -27,12 +28,13 @@ Keeping these layers apart means, for example, that the Nmap result parser
 can be unit-tested with a saved XML file, without starting the API or a
 real scan.
 
-## Background scans
+## Background jobs
 
-Scans run in a small thread pool inside the API process
-(`app/scanning/executor.py`), so the API responds immediately. On start-up,
-scans left `pending` or `running` by a previous process are marked
-`failed`. This keeps the project simple to run; a dedicated job queue could
+Scans and vulnerability assessments run in small thread pools inside the
+API process (`app/core/background.py`), so the API responds immediately:
+up to `SECURESTART_MAX_CONCURRENT_SCANS` scans, and one assessment at a
+time (which keeps NVD requests within its rate limit). On start-up, jobs
+left `pending` or `running` by a previous process are marked `failed`. This keeps the project simple to run; a dedicated job queue could
 replace the executor later without changing the API.
 
 ## Application factory
@@ -60,6 +62,9 @@ with safe placeholder values. Real `.env` files are gitignored.
 | `SECURESTART_SCAN_TIMEOUT_SECONDS` | `3600` | A scan is stopped after this long |
 | `SECURESTART_MAX_CONCURRENT_SCANS` | `1` | Scans that may run at the same time |
 | `SECURESTART_SCAN_OUTPUT_DIR` | `scans/` | Where raw Nmap XML is saved |
+| `SECURESTART_NVD_API_KEY` | none | Optional NVD API key (secret; keep it in `.env`) |
+| `SECURESTART_NVD_CACHE_HOURS` | `24` | How long NVD answers are reused |
+| `SECURESTART_NVD_TIMEOUT_SECONDS` | `30` | Timeout for each NVD request |
 | `SECURESTART_CORS_ORIGINS` | `["http://localhost:5173"]` | Browser origins allowed to call the API |
 
 ## Database
@@ -122,6 +127,13 @@ All errors are returned as `{"detail": ...}`. Request validation errors
   when requested and again before running). Nmap runs with fixed profile
   arguments only, without a shell, with a timeout. Nmap XML is parsed with
   `defusedxml`. See [features/scanning.md](features/scanning.md).
+- **Evidence-based findings.** Vulnerabilities are only matched to versions
+  Nmap confirmed, each finding keeps its evidence, and uncertain matches are
+  labelled `medium` confidence with an explanation. Dismissing or accepting a
+  finding requires a written reason. See
+  [features/vulnerabilities.md](features/vulnerabilities.md).
+- **Secrets stay secret.** The NVD API key is a `SecretStr` setting, sent
+  only to NVD and never logged or returned.
 - **Restricted CORS.** Only configured origins, methods and headers are allowed.
 - **Security linting.** Ruff runs the Bandit (`S`) rule set in CI.
 - **Health checks that tell the truth.** `/health` returns 503 if the
@@ -137,3 +149,4 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 | | `/api/v1/scope...` | Authorized scope, see [features/scope.md](features/scope.md) |
 | | `/api/v1/assets...` | Asset inventory, see [features/assets.md](features/assets.md) |
 | | `/api/v1/scans...` | Network scanning, see [features/scanning.md](features/scanning.md) |
+| | `/api/v1/assessments...`, `/api/v1/findings...`, `/api/v1/vulnerabilities/{cve}` | Vulnerability assessment, see [features/vulnerabilities.md](features/vulnerabilities.md) |

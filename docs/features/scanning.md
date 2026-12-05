@@ -157,7 +157,7 @@ snippets for edge cases.
 | Profiles and command building | `backend/app/scanning/profiles.py` |
 | Running Nmap | `backend/app/scanning/runner.py` |
 | Parsing XML | `backend/app/scanning/parser.py` |
-| Background execution | `backend/app/scanning/executor.py` |
+| Background execution | `backend/app/core/background.py` |
 | Scan logic and inventory updates | `backend/app/services/scan_service.py` |
 | Routes | `backend/app/api/routes/scans.py` |
 | Database models | `backend/app/models/scan.py` |

@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/ directory, so the default SQLite file location does not depend on
@@ -47,6 +47,15 @@ class Settings(BaseSettings):
     max_concurrent_scans: int = Field(default=1, ge=1, le=8)
     # Raw Nmap XML output is kept here (gitignored).
     scan_output_dir: Path = PROJECT_DIR / "scans"
+
+    # Vulnerability assessment (Phase 3)
+    # Optional free NVD API key (https://nvd.nist.gov/developers/request-an-api-key).
+    # Raises the rate limit; keep it in backend/.env, never in code.
+    nvd_api_key: SecretStr | None = None
+    nvd_base_url: str = "https://services.nvd.nist.gov/rest/json/cves/2.0"
+    nvd_timeout_seconds: int = Field(default=30, ge=5, le=300)
+    # NVD results for a product version are reused for this long.
+    nvd_cache_hours: int = Field(default=24, ge=0, le=720)
 
     # Origins allowed to call the API from a browser (the React dev server by
     # default). Never use "*" together with credentials.

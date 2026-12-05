@@ -40,3 +40,52 @@ class ScanStatus(StrEnum):
     RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+class JobStatus(StrEnum):
+    """Status of a background job such as a vulnerability assessment."""
+
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class Severity(StrEnum):
+    """Severity as published by NVD for the CVE's CVSS score."""
+
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    NONE = "none"
+    UNKNOWN = "unknown"  # NVD has not scored this CVE yet
+
+
+# Highest first; used to sort findings.
+SEVERITY_ORDER = [
+    Severity.CRITICAL,
+    Severity.HIGH,
+    Severity.MEDIUM,
+    Severity.LOW,
+    Severity.NONE,
+    Severity.UNKNOWN,
+]
+
+
+class FindingStatus(StrEnum):
+    OPEN = "open"
+    RESOLVED = "resolved"  # fixed, or no longer detected
+    ACCEPTED_RISK = "accepted_risk"  # known and deliberately accepted
+    FALSE_POSITIVE = "false_positive"  # checked and found not to apply
+
+
+class Confidence(StrEnum):
+    """How strong the evidence for a finding is."""
+
+    # Nmap confirmed the exact upstream version (probe confidence 8-10) and
+    # the service shows no sign of being a Linux distribution's own build.
+    HIGH = "high"
+    # The version may not tell the whole story: Nmap was less certain, or the
+    # service is a distribution build that may contain back-ported fixes.
+    MEDIUM = "medium"
