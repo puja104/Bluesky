@@ -20,6 +20,8 @@ models/ + db/    SQLAlchemy models and database sessions.
 scanning/        Nmap integration: fixed scan profiles, the process runner
                  and the XML parser.
 vulnerabilities/ CPE conversion and the NVD API client.
+risk/            Risk scoring, plain-language explanations and remediation
+                 recommendations (pure functions, no database access).
 schemas/         Pydantic models describing what the API accepts and returns.
 core/            Configuration, logging, error handling.
 ```
@@ -132,6 +134,9 @@ All errors are returned as `{"detail": ...}`. Request validation errors
   labelled `medium` confidence with an explanation. Dismissing or accepting a
   finding requires a written reason. See
   [features/vulnerabilities.md](features/vulnerabilities.md).
+- **Transparent risk.** Every risk score lists the factors behind it, and
+  every recommendation names its source; links NVD tags as exploit code are
+  never offered. See [features/risk.md](features/risk.md).
 - **Secrets stay secret.** The NVD API key is a `SecretStr` setting, sent
   only to NVD and never logged or returned.
 - **Restricted CORS.** Only configured origins, methods and headers are allowed.
@@ -150,3 +155,4 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 | | `/api/v1/assets...` | Asset inventory, see [features/assets.md](features/assets.md) |
 | | `/api/v1/scans...` | Network scanning, see [features/scanning.md](features/scanning.md) |
 | | `/api/v1/assessments...`, `/api/v1/findings...`, `/api/v1/vulnerabilities/{cve}` | Vulnerability assessment, see [features/vulnerabilities.md](features/vulnerabilities.md) |
+| | `/api/v1/findings/{id}/risk`, `/api/v1/assets/{id}/risk`, `/api/v1/risk/summary` | Risk assessment, see [features/risk.md](features/risk.md) |

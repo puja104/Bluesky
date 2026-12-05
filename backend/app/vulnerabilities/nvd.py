@@ -48,6 +48,7 @@ class CveRecord:
     nvd_status: str | None
     cwe_ids: list[str] = field(default_factory=list)
     references: list[str] = field(default_factory=list)
+    advisories: list[dict] = field(default_factory=list)
     known_exploited: bool = False
     kev_date_added: str | None = None
     kev_due_date: str | None = None
@@ -157,6 +158,7 @@ def parse_cve(cve: dict) -> CveRecord:
         nvd_status=cve.get("vulnStatus"),
         cwe_ids=_cwe_ids(cve.get("weaknesses", [])),
         references=_references(cve.get("references", [])),
+        advisories=_advisories(cve.get("references", [])),
         known_exploited="cisaExploitAdd" in cve,
         kev_date_added=cve.get("cisaExploitAdd"),
         kev_due_date=cve.get("cisaActionDue"),
@@ -208,6 +210,34 @@ def _references(references: list[dict]) -> list[str]:
         if len(urls) >= _MAX_REFERENCES:
             break
     return urls
+
+
+# Reference tags that point to fixes or official guidance, most useful first.
+_ADVISORY_TAGS = ("Vendor Advisory", "Patch", "Mitigation", "Release Notes", "Third Party Advisory")
+# Never recommend links to exploit code or dead links as remediation.
+_EXCLUDED_TAGS = {"Exploit", "Broken Link", "Not Applicable"}
+_MAX_ADVISORIES = 10
+
+
+def _advisories(references: list[dict]) -> list[dict]:
+    """Links to patches and advisories, with NVD's tags, best first."""
+    candidates = []
+    for reference in references:
+        url = reference.get("url") or ""
+        tags = reference.get("tags") or []
+        if not url.startswith("https://") or _EXCLUDED_TAGS.intersection(tags):
+            continue
+        ranks = [_ADVISORY_TAGS.index(t) for t in tags if t in _ADVISORY_TAGS]
+        if ranks:
+            candidates.append((min(ranks), url, [t for t in tags if t in _ADVISORY_TAGS]))
+    candidates.sort(key=lambda c: c[0])
+    seen: set[str] = set()
+    advisories = []
+    for _rank, url, tags in candidates:
+        if url not in seen:
+            seen.add(url)
+            advisories.append({"url": url, "tags": tags})
+    return advisories[:_MAX_ADVISORIES]
 
 
 def _nvd_time(value: str | None) -> datetime | None:
