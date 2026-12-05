@@ -5,8 +5,9 @@ helps identify, assess and manage security vulnerabilities in an IT
 environment: discovering network assets, scanning for exposed services,
 matching them to known vulnerabilities, scoring risk and recommending fixes.
 
-> **Status:** early development. Phases 0 and 1 (backend foundation, asset
-> inventory and authorized scope) are complete. See the [roadmap](#roadmap).
+> **Status:** early development. Phases 0–2 (backend foundation, asset
+> inventory, authorized scope and Nmap scanning) are complete. See the
+> [roadmap](#roadmap).
 
 ## ⚠️ Authorized use only
 
@@ -25,7 +26,7 @@ are always distinguishable.
 |---|---|
 | Backend API | Python 3.11+, FastAPI |
 | Database | SQLAlchemy 2.x, SQLite (PostgreSQL later) |
-| Scanning | Nmap, OpenVAS/Greenbone where practical (planned) |
+| Scanning | Nmap; OpenVAS/Greenbone where practical (planned) |
 | Frontend | React (planned) |
 | Quality | pytest, Ruff (including Bandit security rules), GitHub Actions |
 
@@ -42,12 +43,14 @@ backend/
     models/          Database tables
     schemas/         Request/response validation
     services/        Business logic
+    scanning/        Nmap profiles, runner, XML parser, background executor
   migrations/        Database schema migrations (Alembic)
   tests/             Automated tests
   requirements.txt   Runtime dependencies
   requirements-dev.txt  Test and lint tools
   .env.example       Configuration template
 docs/                Architecture and feature documentation
+scans/               Raw Nmap XML output (gitignored)
 frontend/            React app (planned)
 ```
 
@@ -59,10 +62,12 @@ See [docs/architecture.md](docs/architecture.md) for how the pieces fit together
 |---|---|
 | Authorized scope: the networks you may scan | [docs/features/scope.md](docs/features/scope.md) |
 | Asset inventory | [docs/features/assets.md](docs/features/assets.md) |
+| Network scanning with Nmap | [docs/features/scanning.md](docs/features/scanning.md) |
 
 ## Getting started
 
-Requires Python 3.11 or newer. Commands are run from the `backend/` folder.
+Requires Python 3.11 or newer, and [Nmap](https://nmap.org/download.html)
+for scanning. Commands are run from the `backend/` folder.
 
 ```bash
 cd backend
@@ -106,7 +111,7 @@ The same checks run automatically on GitHub for every push and pull request.
 |---|---|---|
 | 0 | Foundation: configuration, database layer, error handling, tests, CI | ✅ Done |
 | 1 | Asset inventory and authorized-scope registry | ✅ Done |
-| 2 | Network scanning with Nmap | Planned |
+| 2 | Network scanning with Nmap | ✅ Done |
 | 3 | Vulnerability assessment (CVE matching, OpenVAS/Greenbone) | Planned |
 | 4 | Risk assessment and remediation guidance | Planned |
 | 5 | Security dashboard (React) | Planned |

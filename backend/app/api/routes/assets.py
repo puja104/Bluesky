@@ -8,7 +8,8 @@ from app.db.session import DbSession
 from app.models.enums import Criticality, DataSource, DeviceType
 from app.schemas.asset import AssetCreate, AssetRead, AssetUpdate
 from app.schemas.common import Page
-from app.services import asset_service
+from app.schemas.scan import AssetServices
+from app.services import asset_service, scan_service
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 
@@ -57,3 +58,18 @@ def update_asset(asset_id: int, data: AssetUpdate, db: DbSession):
 @router.delete("/{asset_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_asset(asset_id: int, db: DbSession) -> None:
     asset_service.delete_asset(db, asset_id)
+
+
+@router.get("/{asset_id}/services", response_model=AssetServices)
+def get_asset_services(asset_id: int, db: DbSession):
+    """Ports and services found on this asset by its most recent port scan."""
+    asset_service.get_asset(db, asset_id)
+    host = scan_service.latest_services_for_asset(db, asset_id)
+    if host is None:
+        return AssetServices(asset_id=asset_id, scan_id=None, scanned_at=None, ports=[])
+    return AssetServices(
+        asset_id=asset_id,
+        scan_id=host.scan_id,
+        scanned_at=host.scan.finished_at,
+        ports=host.ports,
+    )

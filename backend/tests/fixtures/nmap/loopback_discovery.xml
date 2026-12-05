@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/bin/../share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.94SVN scan initiated Sat Dec  5 17:17:35 2026 as: /usr/bin/nmap -sn -oX - -&#45;noninteractive -T3 -&#45;max-retries 2 -&#45;host-timeout 15m 127.0.0.0/30 -->
+<nmaprun scanner="nmap" args="/usr/bin/nmap -sn -oX - -&#45;noninteractive -T3 -&#45;max-retries 2 -&#45;host-timeout 15m 127.0.0.0/30" start="1796491055" startstr="Sat Dec  5 17:17:35 2026" version="7.94SVN" xmloutputversion="1.05">
+<verbose level="0"/>
+<debugging level="0"/>
+<host><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.0" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+</host>
+<host><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+</host>
+<host><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.2" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+</host>
+<host><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.3" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+</host>
+<runstats><finished time="1796491055" timestr="Sat Dec  5 17:17:35 2026" summary="Nmap done at Sat Dec  5 17:17:35 2026; 4 IP addresses (4 hosts up) scanned in 0.00 seconds" elapsed="0.00" exit="success"/><hosts up="4" down="0" total="4"/>
+</runstats>
+</nmaprun>

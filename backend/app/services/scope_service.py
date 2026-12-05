@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, InvalidInputError, NotFoundError
-from app.core.validators import normalize_ip_address, parse_network
+from app.core.validators import IPNetwork, normalize_ip_address, parse_network
 from app.models.scope import ScopeTarget
 from app.schemas.scope import ScopeCreate, ScopeRead, ScopeUpdate
 
@@ -107,6 +107,25 @@ def matching_scope(db: Session, ip_address: str) -> list[ScopeTarget]:
         if (target.expires_at is None or target.expires_at > now)
         and address in ipaddress.ip_network(target.cidr)
     ]
+
+
+def effective_scope_containing(db: Session, network: IPNetwork) -> ScopeTarget | None:
+    """The effective scope entry that contains the whole network, if any.
+
+    A scan target must fit entirely inside one entry: partly authorized
+    targets are refused.
+    """
+    now = datetime.now(UTC)
+    candidates = db.scalars(
+        select(ScopeTarget).where(ScopeTarget.is_active.is_(True)).order_by(ScopeTarget.id)
+    )
+    for target in candidates:
+        if target.expires_at is not None and target.expires_at <= now:
+            continue
+        scope_network = ipaddress.ip_network(target.cidr)
+        if scope_network.version == network.version and network.subnet_of(scope_network):
+            return target
+    return None
 
 
 def is_in_scope(db: Session, ip_address: str) -> bool:

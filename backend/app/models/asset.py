@@ -2,24 +2,12 @@
 
 from datetime import datetime
 
-from sqlalchemy import Enum, Integer, String, Text
+from sqlalchemy import Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.db.types import UTCDateTime, utc_now
+from app.db.types import UTCDateTime, db_enum, utc_now
 from app.models.enums import Criticality, DataSource, DeviceType
-
-
-def _enum(enum_cls: type) -> Enum:
-    # Stored as plain strings (with a CHECK constraint) so the schema is
-    # portable between SQLite and PostgreSQL.
-    return Enum(
-        enum_cls,
-        native_enum=False,
-        validate_strings=True,
-        length=32,
-        values_callable=lambda members: [m.value for m in members],
-    )
 
 
 class Asset(Base):
@@ -30,11 +18,13 @@ class Asset(Base):
     hostname: Mapped[str | None] = mapped_column(String(253), index=True)
     mac_address: Mapped[str | None] = mapped_column(String(17))
     os_name: Mapped[str | None] = mapped_column(String(200))
-    device_type: Mapped[DeviceType] = mapped_column(_enum(DeviceType), default=DeviceType.UNKNOWN)
-    criticality: Mapped[Criticality] = mapped_column(_enum(Criticality), default=Criticality.MEDIUM)
+    device_type: Mapped[DeviceType] = mapped_column(db_enum(DeviceType), default=DeviceType.UNKNOWN)
+    criticality: Mapped[Criticality] = mapped_column(
+        db_enum(Criticality), default=Criticality.MEDIUM
+    )
     owner: Mapped[str | None] = mapped_column(String(200))
     notes: Mapped[str | None] = mapped_column(Text)
-    source: Mapped[DataSource] = mapped_column(_enum(DataSource), index=True)
+    source: Mapped[DataSource] = mapped_column(db_enum(DataSource), index=True)
 
     first_seen: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
     last_seen: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)

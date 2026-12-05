@@ -26,11 +26,13 @@ def test_upgrade_matches_models_and_downgrade_works(tmp_path: Path) -> None:
     config = alembic_config(url)
     engine = create_engine(url)
 
-    command.upgrade(config, "head")
-    with engine.connect() as connection:
-        diff = compare_metadata(MigrationContext.configure(connection), Base.metadata)
-    assert diff == [], f"Models and migrations differ; generate a new migration: {diff}"
+    try:
+        command.upgrade(config, "head")
+        with engine.connect() as connection:
+            diff = compare_metadata(MigrationContext.configure(connection), Base.metadata)
+        assert diff == [], f"Models and migrations differ; generate a new migration: {diff}"
 
-    command.downgrade(config, "base")
-    assert set(inspect(engine).get_table_names()) == {"alembic_version"}
-    engine.dispose()
+        command.downgrade(config, "base")
+        assert set(inspect(engine).get_table_names()) == {"alembic_version"}
+    finally:
+        engine.dispose()

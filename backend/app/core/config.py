@@ -15,6 +15,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # backend/ directory, so the default SQLite file location does not depend on
 # the directory the server happens to be started from.
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+PROJECT_DIR = BACKEND_DIR.parent
 DEFAULT_DATABASE_URL = f"sqlite:///{BACKEND_DIR / 'securestart.db'}"
 
 
@@ -34,6 +35,18 @@ class Settings(BaseSettings):
 
     # Largest network that can be added to the authorized scope (a /16 in IPv4).
     max_scope_addresses: int = Field(default=65_536, ge=1, le=16_777_216)
+
+    # Scanning (Phase 2)
+    # Path to the nmap executable; found on PATH when not set.
+    nmap_path: str | None = None
+    # Largest target a single scan may cover (a /20 in IPv4).
+    max_scan_addresses: int = Field(default=4_096, ge=1, le=65_536)
+    # Scans are stopped after this many seconds.
+    scan_timeout_seconds: int = Field(default=3_600, ge=10, le=86_400)
+    # How many scans may run at the same time.
+    max_concurrent_scans: int = Field(default=1, ge=1, le=8)
+    # Raw Nmap XML output is kept here (gitignored).
+    scan_output_dir: Path = PROJECT_DIR / "scans"
 
     # Origins allowed to call the API from a browser (the React dev server by
     # default). Never use "*" together with credentials.

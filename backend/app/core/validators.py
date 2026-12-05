@@ -43,9 +43,9 @@ def parse_network(value: str, max_addresses: int) -> IPNetwork:
         raise ValueError(f"'{text}' is not a valid IP address or CIDR network") from None
 
     if network.network_address.is_unspecified:
-        raise ValueError("The unspecified address range (0.0.0.0 or ::) cannot be in scope")
+        raise ValueError("The unspecified address range (0.0.0.0 or ::) is not allowed")
     if network.is_multicast or network.is_reserved:
-        raise ValueError(f"'{network}' is a multicast or reserved range and cannot be in scope")
+        raise ValueError(f"'{network}' is a multicast or reserved range and is not allowed")
     if network.num_addresses > max_addresses:
         raise ValueError(
             f"'{network}' contains {network.num_addresses:,} addresses; "
