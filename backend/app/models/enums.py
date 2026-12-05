@@ -33,3 +33,10 @@ class Criticality(StrEnum):
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
+
+
+class ScanStatus(StrEnum):
+    PENDING = "pending"  # accepted, waiting for a free worker
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"

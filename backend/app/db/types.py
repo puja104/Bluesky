@@ -1,8 +1,9 @@
 """Custom column types."""
 
 from datetime import UTC, datetime
+from enum import Enum as PyEnum
 
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, Enum
 from sqlalchemy.types import TypeDecorator
 
 
@@ -33,3 +34,18 @@ class UTCDateTime(TypeDecorator[datetime]):
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+def db_enum(enum_cls: type[PyEnum]) -> Enum:
+    """Store a Python enum as its string values.
+
+    Plain strings (rather than a native database ENUM type) keep the schema
+    portable between SQLite and PostgreSQL; SQLAlchemy still checks values.
+    """
+    return Enum(
+        enum_cls,
+        native_enum=False,
+        validate_strings=True,
+        length=32,
+        values_callable=lambda members: [m.value for m in members],
+    )

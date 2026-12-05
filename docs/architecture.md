@@ -17,6 +17,8 @@ services/        Business logic: scanning, vulnerability matching, risk scoring.
    ▼
 models/ + db/    SQLAlchemy models and database sessions.
 
+scanning/        Nmap integration: fixed scan profiles, the process runner,
+                 the XML parser and the background executor.
 schemas/         Pydantic models describing what the API accepts and returns.
 core/            Configuration, logging, error handling.
 ```
@@ -24,6 +26,14 @@ core/            Configuration, logging, error handling.
 Keeping these layers apart means, for example, that the Nmap result parser
 can be unit-tested with a saved XML file, without starting the API or a
 real scan.
+
+## Background scans
+
+Scans run in a small thread pool inside the API process
+(`app/scanning/executor.py`), so the API responds immediately. On start-up,
+scans left `pending` or `running` by a previous process are marked
+`failed`. This keeps the project simple to run; a dedicated job queue could
+replace the executor later without changing the API.
 
 ## Application factory
 
@@ -45,6 +55,11 @@ with safe placeholder values. Real `.env` files are gitignored.
 | `SECURESTART_LOG_LEVEL` | `INFO` | Logging verbosity |
 | `SECURESTART_DATABASE_URL` | `backend/securestart.db` (SQLite) | Any SQLAlchemy URL, e.g. PostgreSQL later |
 | `SECURESTART_MAX_SCOPE_ADDRESSES` | `65536` | Largest network allowed in the authorized scope |
+| `SECURESTART_NMAP_PATH` | found on `PATH` | Location of the nmap executable |
+| `SECURESTART_MAX_SCAN_ADDRESSES` | `4096` | Largest target a single scan may cover |
+| `SECURESTART_SCAN_TIMEOUT_SECONDS` | `3600` | A scan is stopped after this long |
+| `SECURESTART_MAX_CONCURRENT_SCANS` | `1` | Scans that may run at the same time |
+| `SECURESTART_SCAN_OUTPUT_DIR` | `scans/` | Where raw Nmap XML is saved |
 | `SECURESTART_CORS_ORIGINS` | `["http://localhost:5173"]` | Browser origins allowed to call the API |
 
 ## Database
@@ -83,6 +98,7 @@ errors, so business logic does not depend on FastAPI:
 | `NotFoundError` | 404 |
 | `ConflictError` (for example a duplicate IP address) | 409 |
 | `InvalidInputError` | 422 |
+| `ServiceUnavailableError` (for example Nmap not installed) | 503 |
 
 All errors are returned as `{"detail": ...}`. Request validation errors
 (wrong types, unknown fields, values too long) are also 422.
@@ -102,6 +118,10 @@ All errors are returned as `{"detail": ...}`. Request validation errors
   [features/scope.md](features/scope.md)).
 - **Data provenance.** Every asset records its `source`; the API can only
   create `manual` assets, so scan results cannot be faked.
+- **Safe scanning.** Targets must be inside the authorized scope (checked
+  when requested and again before running). Nmap runs with fixed profile
+  arguments only, without a shell, with a timeout. Nmap XML is parsed with
+  `defusedxml`. See [features/scanning.md](features/scanning.md).
 - **Restricted CORS.** Only configured origins, methods and headers are allowed.
 - **Security linting.** Ruff runs the Bandit (`S`) rule set in CI.
 - **Health checks that tell the truth.** `/health` returns 503 if the
@@ -116,3 +136,4 @@ All errors are returned as `{"detail": ...}`. Request validation errors
 | GET | `/docs` | Interactive API documentation (Swagger UI) |
 | | `/api/v1/scope...` | Authorized scope, see [features/scope.md](features/scope.md) |
 | | `/api/v1/assets...` | Asset inventory, see [features/assets.md](features/assets.md) |
+| | `/api/v1/scans...` | Network scanning, see [features/scanning.md](features/scanning.md) |

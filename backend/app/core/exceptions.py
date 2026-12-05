@@ -23,3 +23,9 @@ class ConflictError(SecureStartError):
 
 class InvalidInputError(SecureStartError):
     status_code = 422
+
+
+class ServiceUnavailableError(SecureStartError):
+    """A required external component (such as Nmap) is not available."""
+
+    status_code = 503

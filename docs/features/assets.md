@@ -27,7 +27,7 @@ Every asset records where it came from, and this cannot be changed:
 | `source` | Created by |
 |---|---|
 | `manual` | `POST /api/v1/assets`. This is the only source the API accepts |
-| `scan` | Real Nmap scans (Phase 2). Cannot be set through the API |
+| `scan` | Real Nmap scans (see [scanning.md](scanning.md)). Cannot be set through the API |
 | `import` | File import (future) |
 | `demo` | The demo seed command. Clearly fictional data |
 
@@ -43,6 +43,7 @@ pretend to be scan results.
 | GET | `/api/v1/assets/{id}` | One asset |
 | PATCH | `/api/v1/assets/{id}` | Edit fields other than `ip_address` and `source` |
 | DELETE | `/api/v1/assets/{id}` | Remove an asset |
+| GET | `/api/v1/assets/{id}/services` | Ports and services from the latest port scan |
 
 Listing supports these query parameters:
 
