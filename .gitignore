@@ -1,9 +1,17 @@
-
 # Python virtual environments
 venv/
 .venv/
 __pycache__/
 *.py[cod]
+
+# Test, lint and coverage caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
 
 # Environment variables and secrets
 .env
@@ -15,8 +23,9 @@ __pycache__/
 *.sqlite
 *.sqlite3
 
-# Network scan results
+# Network scan results and generated reports (may contain real network data)
 scans/
+reports/
 
 # Frontend dependencies
 node_modules/
