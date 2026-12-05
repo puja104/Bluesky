@@ -14,14 +14,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import __version__
-from app.api.routes import assets, health, scans, scope
+from app.api.routes import assessments, assets, findings, health, scans, scope
+from app.core.background import BackgroundExecutor
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.db.session import build_engine, build_session_factory
-from app.scanning.executor import ScanExecutor
 from app.scanning.runner import NmapRunner
 from app.services.scan_service import mark_interrupted_scans
+from app.services.vulnerability_service import mark_interrupted_assessments
+from app.vulnerabilities.nvd import NvdClient
 
 logger = logging.getLogger("securestart")
 
@@ -42,9 +44,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.info("Starting %s (%s)", settings.app_name, settings.environment)
-        _recover_interrupted_scans(app)
+        _recover_interrupted_jobs(app)
         yield
         app.state.scan_executor.shutdown()
+        app.state.assessment_executor.shutdown()
         engine.dispose()
 
     app = FastAPI(
@@ -57,9 +60,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = build_session_factory(engine)
     app.state.scan_runner = NmapRunner(settings.nmap_path)
-    app.state.scan_executor = ScanExecutor(
-        app.state.session_factory, app.state.scan_runner, settings
+    app.state.scan_executor = BackgroundExecutor(settings.max_concurrent_scans)
+    app.state.nvd_client = NvdClient(
+        base_url=settings.nvd_base_url,
+        api_key=settings.nvd_api_key.get_secret_value() if settings.nvd_api_key else None,
+        timeout=settings.nvd_timeout_seconds,
     )
+    # One assessment at a time keeps NVD requests within the rate limit.
+    app.state.assessment_executor = BackgroundExecutor(max_workers=1)
 
     app.add_middleware(
         CORSMiddleware,
@@ -73,22 +81,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(scope.router, prefix=API_PREFIX)
     app.include_router(assets.router, prefix=API_PREFIX)
     app.include_router(scans.router, prefix=API_PREFIX)
+    app.include_router(assessments.router, prefix=API_PREFIX)
+    app.include_router(findings.router, prefix=API_PREFIX)
 
     return app
 
 
-def _recover_interrupted_scans(app: FastAPI) -> None:
+def _recover_interrupted_jobs(app: FastAPI) -> None:
+    """Mark scans and assessments left unfinished by a previous process as failed."""
     try:
         with app.state.session_factory() as db:
-            count = mark_interrupted_scans(db)
+            scans = mark_interrupted_scans(db)
+            assessments = mark_interrupted_assessments(db)
     except SQLAlchemyError:
         logger.warning(
-            "Could not check for interrupted scans. Has the database been created? "
+            "Could not check for interrupted jobs. Has the database been created? "
             "Run 'alembic upgrade head' in the backend/ folder."
         )
         return
-    if count:
-        logger.warning("Marked %s interrupted scan(s) as failed", count)
+    if scans or assessments:
+        logger.warning(
+            "Marked %s interrupted scan(s) and %s assessment(s) as failed", scans, assessments
+        )
 
 
 app = create_app()

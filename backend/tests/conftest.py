@@ -7,23 +7,58 @@ tests never touch your development database.
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401  (registers every table)
+from app.core.background import BackgroundExecutor
 from app.core.config import Settings
 from app.db.base import Base
 from app.db.session import build_engine, build_session_factory
 from app.main import create_app
-from app.scanning.executor import ScanExecutor
 from app.scanning.runner import EngineInfo, ScanExecutionError
+from app.vulnerabilities.nvd import NvdClient
 
 FIXTURES = Path(__file__).parent / "fixtures" / "nmap"
+NVD_FIXTURES = Path(__file__).parent / "fixtures" / "nvd"
+
+# Real NVD responses by the CPE they were requested for (see fixtures/nvd/README.md).
+NVD_RESPONSES = {
+    "cpe:2.3:a:openbsd:openssh:9.6p1:*:*:*:*:*:*:*": "openssh_9.6p1.json",
+    "cpe:2.3:a:python:simplehttpserver:0.6:*:*:*:*:*:*:*": "simplehttpserver_0.6_empty.json",
+}
+EMPTY_NVD_RESPONSE = '{"resultsPerPage":0,"startIndex":0,"totalResults":0,"vulnerabilities":[]}'
 
 
 def fixture_xml(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+class FakeNvd:
+    """Mock NVD API: replays recorded responses and records the requests."""
+
+    def __init__(self) -> None:
+        self.requests: list[httpx2.Request] = []
+        self.fail_with: int | None = None
+
+    def handler(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests.append(request)
+        if self.fail_with is not None:
+            return httpx2.Response(self.fail_with)
+        cpe = request.url.params.get("cpeName")
+        name = NVD_RESPONSES.get(cpe)
+        body = (NVD_FIXTURES / name).read_text(encoding="utf-8") if name else EMPTY_NVD_RESPONSE
+        return httpx2.Response(200, text=body, headers={"Content-Type": "application/json"})
+
+    def client(self) -> NvdClient:
+        return NvdClient(
+            base_url="https://nvd.test/rest/json/cves/2.0",
+            transport=httpx2.MockTransport(self.handler),
+            min_interval=0,
+            sleep=lambda _seconds: None,
+        )
 
 
 class FakeRunner:
@@ -81,13 +116,21 @@ def fake_runner() -> FakeRunner:
 
 
 @pytest.fixture
-def scan_client(test_settings: Settings, fake_runner: FakeRunner) -> Iterator[TestClient]:
-    """An app whose scans use the fake runner and finish before the response."""
+def fake_nvd() -> FakeNvd:
+    return FakeNvd()
+
+
+@pytest.fixture
+def scan_client(
+    test_settings: Settings, fake_runner: FakeRunner, fake_nvd: FakeNvd
+) -> Iterator[TestClient]:
+    """An app using the fake Nmap runner and fake NVD; jobs finish before responding."""
     app = create_app(test_settings)
     Base.metadata.create_all(app.state.engine)
     app.state.scan_runner = fake_runner
-    app.state.scan_executor = ScanExecutor(
-        app.state.session_factory, fake_runner, test_settings, synchronous=True
-    )
+    app.state.scan_executor = BackgroundExecutor(1, synchronous=True)
+    app.state.nvd_client = fake_nvd.client()
+    app.state.assessment_executor = BackgroundExecutor(1, synchronous=True)
+
     with TestClient(app) as test_client:
         yield test_client
