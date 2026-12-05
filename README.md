@@ -5,9 +5,10 @@ helps identify, assess and manage security vulnerabilities in an IT
 environment: discovering network assets, scanning for exposed services,
 matching them to known vulnerabilities, scoring risk and recommending fixes.
 
-> **Status:** early development. Phases 0–3 (backend foundation, asset
-> inventory, authorized scope, Nmap scanning and vulnerability assessment)
-> are complete. See the [roadmap](#roadmap).
+> **Status:** early development. Phases 0–4 (backend foundation, asset
+> inventory, authorized scope, Nmap scanning, vulnerability assessment, and
+> risk assessment with remediation guidance) are complete. See the
+> [roadmap](#roadmap).
 
 ## ⚠️ Authorized use only
 
@@ -46,6 +47,7 @@ backend/
     services/        Business logic
     scanning/        Nmap profiles, runner and XML parser
     vulnerabilities/ CPE conversion and the NVD API client
+    risk/            Risk scoring, explanations and remediation guidance
   migrations/        Database schema migrations (Alembic)
   tests/             Automated tests
   requirements.txt   Runtime dependencies
@@ -66,6 +68,7 @@ See [docs/architecture.md](docs/architecture.md) for how the pieces fit together
 | Asset inventory | [docs/features/assets.md](docs/features/assets.md) |
 | Network scanning with Nmap | [docs/features/scanning.md](docs/features/scanning.md) |
 | Vulnerability assessment (CVE matching via NVD) | [docs/features/vulnerabilities.md](docs/features/vulnerabilities.md) |
+| Risk assessment and remediation guidance | [docs/features/risk.md](docs/features/risk.md) |
 
 ## Getting started
 
@@ -119,7 +122,7 @@ The same checks run automatically on GitHub for every push and pull request.
 | 1 | Asset inventory and authorized-scope registry | ✅ Done |
 | 2 | Network scanning with Nmap | ✅ Done |
 | 3 | Vulnerability assessment (CVE matching via NVD) | ✅ Done |
-| 4 | Risk assessment and remediation guidance | Planned |
+| 4 | Risk assessment and remediation guidance | ✅ Done |
 | 5 | Security dashboard (React) | Planned |
 | 6 | Downloadable assessment reports | Planned |
 | Later | Optional OpenVAS/Greenbone connector | Planned |
