@@ -1,0 +1,31 @@
+
+# Python virtual environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Network scan results
+scans/
+
+# Frontend dependencies
+node_modules/
+dist/
+build/
+
+# Mac files
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/
