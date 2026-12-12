@@ -1,6 +1,6 @@
-# SecureStart
+# Bluesky
 
-SecureStart is a cybersecurity assessment platform for small businesses. It
+Bluesky is a cybersecurity assessment platform for small businesses. It
 helps identify, assess and manage security vulnerabilities in an IT
 environment: discovering network assets, scanning for exposed services,
 matching them to known vulnerabilities, scoring risk and recommending fixes.
@@ -10,16 +10,16 @@ matching them to known vulnerabilities, scoring risk and recommending fixes.
 > with remediation guidance, the web dashboard and downloadable reports. See
 > the [roadmap](#roadmap).
 
-![SecureStart dashboard, with demo data and a real scan of localhost](docs/screenshots/dashboard.png)
+![Bluesky dashboard, with demo data and a real scan of localhost](docs/screenshots/dashboard.png)
 
 ## ⚠️ Authorized use only
 
 Only scan networks and systems that you own or have written permission to
 assess. Unauthorized scanning may be illegal and can disrupt services.
-SecureStart requires networks to be registered in the authorized scope,
+Bluesky requires networks to be registered in the authorized scope,
 with an explicit authorization confirmation, before they can be scanned.
 
-SecureStart never fabricates findings. Every record carries a `source`
+Bluesky never fabricates findings. Every record carries a `source`
 (`manual`, `scan`, `import` or `demo`), so real data and demonstration data
 are always distinguishable.
 
@@ -131,6 +131,15 @@ NVD; the web interface marks all of it as *Demo*. See
 
 After pulling changes that touch `backend/migrations/`, run
 `alembic upgrade head` again.
+
+**Upgrading from SecureStart** (the project's earlier name): settings now
+use the `BLUESKY_` prefix and the default database file is `bluesky.db`.
+From `backend/`, carry over an existing setup with:
+
+```bash
+sed -i.bak 's/SECURESTART_/BLUESKY_/g' .env   # only if you have a .env
+mv securestart.db bluesky.db                  # keeps your existing data
+```
 
 ### Running tests and checks
 

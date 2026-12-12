@@ -5,7 +5,7 @@ depend on FastAPI; ``app.core.errors`` turns them into HTTP responses.
 """
 
 
-class SecureStartError(Exception):
+class BlueskyError(Exception):
     status_code = 400
 
     def __init__(self, message: str) -> None:
@@ -13,19 +13,19 @@ class SecureStartError(Exception):
         self.message = message
 
 
-class NotFoundError(SecureStartError):
+class NotFoundError(BlueskyError):
     status_code = 404
 
 
-class ConflictError(SecureStartError):
+class ConflictError(BlueskyError):
     status_code = 409
 
 
-class InvalidInputError(SecureStartError):
+class InvalidInputError(BlueskyError):
     status_code = 422
 
 
-class ServiceUnavailableError(SecureStartError):
+class ServiceUnavailableError(BlueskyError):
     """A required external component (such as Nmap) is not available."""
 
     status_code = 503

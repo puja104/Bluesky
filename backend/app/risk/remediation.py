@@ -7,7 +7,7 @@ Each recommendation records its ``basis`` so it is clear where it comes from:
 - ``scan_evidence``: actions that follow directly from what the scan found.
 - ``general_practice``: widely accepted security practice for this situation.
 
-No fix is invented: SecureStart does not claim to know the fixed version
+No fix is invented: Bluesky does not claim to know the fixed version
 unless NVD's references say so; it points to the vendor's guidance instead.
 """
 

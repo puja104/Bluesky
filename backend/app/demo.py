@@ -1,4 +1,4 @@
-"""Demonstration data for trying SecureStart without scanning anything.
+"""Demonstration data for trying Bluesky without scanning anything.
 
 Usage (from the backend/ directory, after ``alembic upgrade head``)::
 
@@ -301,7 +301,7 @@ def clear_demo_assets(db: Session) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Manage SecureStart demonstration data.")
+    parser = argparse.ArgumentParser(description="Manage Bluesky demonstration data.")
     parser.add_argument("action", choices=["seed", "clear"])
     args = parser.parse_args(argv)
 

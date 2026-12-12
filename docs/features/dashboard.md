@@ -19,7 +19,7 @@ npm run dev
 ```
 
 Open http://localhost:5173. Vite forwards `/api` requests to the backend at
-`http://127.0.0.1:8000`; set `SECURESTART_API_URL` (in the environment or in
+`http://127.0.0.1:8000`; set `BLUESKY_API_URL` (in the environment or in
 `frontend/.env.local`) if it runs elsewhere.
 
 `npm run build` produces static files in `frontend/dist/`.
@@ -42,7 +42,7 @@ finish.
 
 ## Real data and demo data
 
-SecureStart never shows invented results as real ones:
+Bluesky never shows invented results as real ones:
 
 - When any demo data exists, a **banner** at the top of every page says so
   and explains how to remove it (`python -m app.demo clear`).

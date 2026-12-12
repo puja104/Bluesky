@@ -50,7 +50,7 @@ describe("DashboardPage", () => {
       "GET /risk/summary": { ...summary, assets_total: 0 },
     });
     renderAt("/", <DashboardPage />);
-    expect(await screen.findByRole("heading", { name: "Welcome to SecureStart" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome to Bluesky" })).toBeInTheDocument();
   });
 
   it("shows the API's error with a retry", async () => {

@@ -1,4 +1,4 @@
-# Runtime dependencies for the SecureStart backend (Python 3.11+).
+# Runtime dependencies for the Bluesky backend (Python 3.11+).
 fastapi==0.165.2
 uvicorn[standard]==0.55.0
 pydantic==2.14.4

@@ -3,7 +3,7 @@
 The engine is created per application instance (see ``app.main.create_app``)
 and stored on ``app.state``. Routes get a session through the ``get_db``
 dependency, which always closes it afterwards. Switching from SQLite to
-PostgreSQL only requires changing ``SECURESTART_DATABASE_URL``.
+PostgreSQL only requires changing ``BLUESKY_DATABASE_URL``.
 """
 
 from collections.abc import Iterator

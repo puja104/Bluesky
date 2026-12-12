@@ -1,4 +1,4 @@
-"""Scan profiles: the only Nmap command lines SecureStart will run.
+"""Scan profiles: the only Nmap command lines Bluesky will run.
 
 Users choose a profile by name; they can never pass their own Nmap flags.
 This prevents option injection (for example ``--script`` or ``-oN`` to
@@ -28,7 +28,7 @@ class ProfileSpec:
 
 
 # Options added to every scan:
-#   -oX -            XML output on stdout, which SecureStart parses
+#   -oX -            XML output on stdout, which Bluesky parses
 #   --noninteractive ignore keyboard input
 #   -T3              normal timing (gentle on small-business networks)
 #   --max-retries 2  limit retransmissions

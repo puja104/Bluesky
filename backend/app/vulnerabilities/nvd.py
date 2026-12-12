@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 
 import httpx2
 
-logger = logging.getLogger("securestart.nvd")
+logger = logging.getLogger("bluesky.nvd")
 
 DEFAULT_BASE_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 PAGE_SIZE = 2000
@@ -99,7 +99,7 @@ class NvdClient:
                 return records
 
     def _get(self, params: dict) -> dict:
-        headers = {"User-Agent": "SecureStart vulnerability assessment"}
+        headers = {"User-Agent": "Bluesky vulnerability assessment"}
         if self._api_key:
             headers["apiKey"] = self._api_key
 
@@ -144,7 +144,7 @@ class NvdClient:
 
 
 def parse_cve(cve: dict) -> CveRecord:
-    """Extract the fields SecureStart uses from one NVD CVE object."""
+    """Extract the fields Bluesky uses from one NVD CVE object."""
     score, version, vector, severity = _best_metric(cve.get("metrics", {}))
     return CveRecord(
         cve_id=cve["id"],

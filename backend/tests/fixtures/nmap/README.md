@@ -2,7 +2,7 @@
 
 These files are **real, unedited Nmap output**, recorded on 2026-12-05 with
 Nmap 7.94SVN inside the development container, using the exact commands
-SecureStart builds (`app.scanning.profiles.build_command`):
+Bluesky builds (`app.scanning.profiles.build_command`):
 
 | File | Profile | Target | What was there |
 |---|---|---|---|

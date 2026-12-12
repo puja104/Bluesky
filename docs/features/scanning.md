@@ -1,16 +1,16 @@
 # Network scanning (Nmap)
 
-SecureStart uses [Nmap](https://nmap.org) to find live hosts, open ports
+Bluesky uses [Nmap](https://nmap.org) to find live hosts, open ports
 and the services running on them. Results are stored, linked to the asset
 inventory, and will be used for vulnerability assessment in Phase 3.
 
 > **Only scan networks you own or have written permission to assess.**
-> SecureStart refuses to scan anything outside the
+> Bluesky refuses to scan anything outside the
 > [authorized scope](scope.md).
 
 ## Requirements
 
-Nmap must be installed on the machine that runs the SecureStart backend:
+Nmap must be installed on the machine that runs the Bluesky backend:
 
 | System | Install |
 |---|---|
@@ -18,8 +18,8 @@ Nmap must be installed on the machine that runs the SecureStart backend:
 | macOS | `brew install nmap` |
 | Debian/Ubuntu | `sudo apt install nmap` |
 
-If `nmap` is not on your `PATH`, set `SECURESTART_NMAP_PATH` in
-`backend/.env`. `GET /api/v1/scans/engine` shows whether SecureStart can
+If `nmap` is not on your `PATH`, set `BLUESKY_NMAP_PATH` in
+`backend/.env`. `GET /api/v1/scans/engine` shows whether Bluesky can
 find it. No administrator rights are needed: every profile uses scan types
 that work as a normal user.
 
@@ -28,15 +28,15 @@ that work as a normal user.
 1. **Request.** `POST /api/v1/scans` with a target and a profile.
 2. **Authorization check.** The whole target must be inside one active,
    unexpired scope entry. A target that is only partly authorized is
-   refused. The target is limited to `SECURESTART_MAX_SCAN_ADDRESSES`
+   refused. The target is limited to `BLUESKY_MAX_SCAN_ADDRESSES`
    addresses (default 4,096, an IPv4 `/20`).
 3. **Queued.** The API replies at once with status `pending` (HTTP 202).
 4. **Second check.** Just before running, the scope is checked again, in
    case authorization was withdrawn or expired while the scan waited.
 5. **Run.** Nmap runs in the background with the profile's fixed arguments
-   (status `running`). At most `SECURESTART_MAX_CONCURRENT_SCANS` scans run
+   (status `running`). At most `BLUESKY_MAX_CONCURRENT_SCANS` scans run
    at once (default 1); a scan is stopped after
-   `SECURESTART_SCAN_TIMEOUT_SECONDS` (default 1 hour).
+   `BLUESKY_SCAN_TIMEOUT_SECONDS` (default 1 hour).
 6. **Evidence.** Nmap's raw XML is saved to the `scans/` folder (gitignored)
    and its file name is recorded on the scan.
 7. **Results.** Hosts, ports and services are stored and the inventory is
@@ -60,7 +60,7 @@ scans predictable and gentle on small-business networks.
 | `standard` | `-sT --top-ports 1000 -sV` | 1,000 most common TCP ports, with service versions |
 
 Every scan also uses `-oX - --noninteractive -T3 --max-retries 2
---host-timeout 15m`: XML output to SecureStart, normal timing, limited
+--host-timeout 15m`: XML output to Bluesky, normal timing, limited
 retries, and a 15-minute limit per host. `GET /api/v1/scans/profiles`
 lists the profiles with their exact arguments.
 
@@ -91,7 +91,7 @@ service was identified:
 Phase 3 will use this to match vulnerabilities only against confirmed
 versions.
 
-Nothing is guessed or filled in by SecureStart: every value comes from
+Nothing is guessed or filled in by Bluesky: every value comes from
 Nmap's output.
 
 ## Effect on the asset inventory
@@ -141,7 +141,7 @@ try these.
 - TCP only. UDP scanning and Nmap OS detection (`-O`) need administrator
   rights and are not offered.
 - MAC addresses are only visible for hosts on the same local network
-  segment as the machine running SecureStart.
+  segment as the machine running Bluesky.
 
 ## Testing
 

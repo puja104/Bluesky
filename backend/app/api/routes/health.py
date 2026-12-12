@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 
-logger = logging.getLogger("securestart.health")
+logger = logging.getLogger("bluesky.health")
 
 router = APIRouter(tags=["health"])
 
@@ -19,7 +19,7 @@ router = APIRouter(tags=["health"])
 @router.get("/")
 def home() -> dict[str, str]:
     return {
-        "message": "Welcome to SecureStart!",
+        "message": "Welcome to Bluesky!",
         "status": "API is running",
     }
 

@@ -1,4 +1,4 @@
-// A small fetch wrapper for the SecureStart API.
+// A small fetch wrapper for the Bluesky API.
 //
 // All requests go to the same origin under /api/v1 (Vite proxies them to the
 // backend in development). Error messages come from the API's "detail" field,
@@ -54,7 +54,7 @@ export async function request<T>(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new ApiError(0, "Cannot reach the SecureStart API. Is the backend running?");
+    throw new ApiError(0, "Cannot reach the Bluesky API. Is the backend running?");
   }
 
   if (response.status === 204) return undefined as T;

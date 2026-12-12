@@ -1,6 +1,6 @@
 # Risk assessment and remediation
 
-A list of CVEs is not a plan. SecureStart turns [findings](vulnerabilities.md)
+A list of CVEs is not a plan. Bluesky turns [findings](vulnerabilities.md)
 into a **risk score** that reflects your situation, explains **why each one
 matters** in plain language, and gives **remediation steps** with their
 sources.
@@ -44,7 +44,7 @@ PostgreSQL, 5900 VNC, 5985/5986 WinRM, 6379 Redis, 9200 Elasticsearch,
 Every adjustment is returned as a **factor** with an explanation, so the
 score is never a black box.
 
-> These weights are SecureStart's own, chosen to help a small business decide
+> These weights are Bluesky's own, chosen to help a small business decide
 > what to fix first. They are not an industry standard. The CVSS score and
 > CISA's KEV listing they start from are.
 
@@ -55,7 +55,7 @@ away.
 ## Why it matters
 
 `GET /api/v1/findings/{id}/risk` returns an `explanation` built only from
-data SecureStart holds:
+data Bluesky holds:
 
 - NVD's severity and CVSS score.
 - **How it can be attacked**, from the CVSS vector: over the network or
@@ -83,12 +83,12 @@ has a `basis` that says where it comes from:
 | `scan_evidence` | Steps that follow from what was found, e.g. "Update OpenSSH on fileserver", with the right update command for Debian/Ubuntu or Red Hat-family builds, and "verify the finding" when the evidence is uncertain |
 | `general_practice` | Standard measures: restrict access to exposed remote-access services with a firewall or VPN until patched, and turn off services that are not needed |
 
-SecureStart does not claim to know the fixed version unless NVD's
+Bluesky does not claim to know the fixed version unless NVD's
 references say so; it points you to the vendor's guidance instead.
 
 Advisory links were added in this phase. CVEs looked up before upgrading
 show them after their next refresh from NVD (within
-`SECURESTART_NVD_CACHE_HOURS`, default 24 hours).
+`BLUESKY_NVD_CACHE_HOURS`, default 24 hours).
 
 ## Asset risk
 

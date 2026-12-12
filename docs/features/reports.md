@@ -1,6 +1,6 @@
 # Downloadable security reports
 
-SecureStart produces a security assessment report from the data it holds
+Bluesky produces a security assessment report from the data it holds
 right now: what was scanned, what was found, how risky it is and what to do.
 The report is built when you ask for it and is not stored, so it is never
 out of date.
@@ -23,7 +23,7 @@ GET /api/v1/reports/security?format=pdf
 | `organisation` | Up to 100 characters, printed on the report | none |
 
 The response is a file download (`Content-Disposition: attachment`) named
-`securestart-report-YYYYMMDD-HHMM.<format>`. It is sent with
+`bluesky-report-YYYYMMDD-HHMM.<format>`. It is sent with
 `Cache-Control: no-store`, because a report describes weaknesses in your
 systems and should not be kept by browsers or proxies.
 
@@ -64,7 +64,7 @@ systems and should not be kept by browsers or proxies.
    secure.
 
 Nothing in the report is written by hand or estimated: every number and
-sentence comes from scan evidence, NVD and CISA data, or SecureStart's
+sentence comes from scan evidence, NVD and CISA data, or Bluesky's
 documented risk logic.
 
 ## Demo data
@@ -84,7 +84,7 @@ With `include_demo=true`:
 ## Security of the output
 
 - **HTML:** rendered with Jinja2 with autoescaping, so text that comes from
-  outside SecureStart (NVD descriptions, software names reported by scanned
+  outside Bluesky (NVD descriptions, software names reported by scanned
   devices, notes) can never inject markup or scripts. Links are only output
   if they are `http(s)`.
 - **CSV:** a cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage

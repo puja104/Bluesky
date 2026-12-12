@@ -13,7 +13,7 @@ import subprocess  # noqa: S404  (needed to run nmap; used without a shell)
 from dataclasses import dataclass
 from typing import Protocol
 
-logger = logging.getLogger("securestart.scanning")
+logger = logging.getLogger("bluesky.scanning")
 
 _VERSION_PATTERN = re.compile(r"Nmap version (\S+)")
 

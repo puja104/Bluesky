@@ -58,7 +58,7 @@ The response is `{"items": [...], "total": 42, "limit": 50, "offset": 0}`.
 
 ## Demo data
 
-To try SecureStart without scanning anything:
+To try Bluesky without scanning anything:
 
 ```bash
 python -m app.demo seed     # add 8 demo assets and 7 demo findings

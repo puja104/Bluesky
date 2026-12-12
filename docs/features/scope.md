@@ -1,7 +1,7 @@
 # Authorized scope
 
 The authorized scope is the list of networks you are allowed to assess. It is
-SecureStart's main safety control: from Phase 2 onwards, **no scan runs
+Bluesky's main safety control: from Phase 2 onwards, **no scan runs
 unless every target is inside an effective scope entry**.
 
 ## Why it exists
@@ -43,7 +43,7 @@ Dates must include a timezone (for example `Z` for UTC).
 - **Host bits must be zero.** `192.168.1.5/24` is rejected with a suggestion
   (`did you mean '192.168.1.0/24'?`) rather than silently changed, so the
   record says exactly what was meant.
-- **Size limit.** Ranges larger than `SECURESTART_MAX_SCOPE_ADDRESSES`
+- **Size limit.** Ranges larger than `BLUESKY_MAX_SCOPE_ADDRESSES`
   (default 65,536, an IPv4 `/16`) are rejected. Split bigger networks into
   several entries.
 - **Unusable ranges are rejected:** `0.0.0.0` / `::`, multicast and reserved

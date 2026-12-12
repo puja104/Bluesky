@@ -1,4 +1,4 @@
-"""Counts for the dashboard header: what data SecureStart holds and where it came from.
+"""Counts for the dashboard header: what data Bluesky holds and where it came from.
 
 ``demo_data_present`` lets the UI show a "Demo data" banner whenever any
 demonstration record exists, so demo and real results are never confused.

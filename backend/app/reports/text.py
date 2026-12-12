@@ -67,7 +67,7 @@ def demo_exclusion_note(report: SecurityReport) -> str | None:
         return None
     return (
         f"Demonstration data ({report.excluded_demo_assets} assets, "
-        f"{report.excluded_demo_findings} findings) exists in SecureStart but is not included "
+        f"{report.excluded_demo_findings} findings) exists in Bluesky but is not included "
         "in this report."
     )
 
@@ -93,7 +93,7 @@ def methodology(report: SecurityReport) -> list[tuple[str, str]]:
             "Risk scores",
             "Each finding's risk (0-100) starts from NVD's CVSS score and is adjusted for the "
             "asset's importance, internet exposure, remote-access services, evidence "
-            "confidence and active exploitation. These adjustments are SecureStart's own "
+            "confidence and active exploitation. These adjustments are Bluesky's own "
             "weighting to help prioritise work; they are not an industry standard. The factors "
             "behind every score are listed with each finding.",
         ),
