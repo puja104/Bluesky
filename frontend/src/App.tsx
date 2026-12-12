@@ -35,7 +35,7 @@ export function App() {
       <header className="app-header">
         <a className="brand" href="/">
           <img src="/favicon.svg" alt="" width={24} height={24} />
-          SecureStart
+          Bluesky
         </a>
         <nav className="nav" aria-label="Main">
           {NAV.map((item) => (

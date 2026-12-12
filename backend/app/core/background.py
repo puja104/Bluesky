@@ -13,7 +13,7 @@ import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-logger = logging.getLogger("securestart.background")
+logger = logging.getLogger("bluesky.background")
 
 
 class BackgroundExecutor:

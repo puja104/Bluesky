@@ -58,7 +58,7 @@ def security_report(
     else:
         body = render_csv(report)
 
-    filename = f"securestart-report-{now:%Y%m%d-%H%M}.{format}"
+    filename = f"bluesky-report-{now:%Y%m%d-%H%M}.{format}"
     return Response(
         content=body,
         media_type=_MEDIA_TYPES[format],

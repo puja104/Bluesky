@@ -11,5 +11,5 @@ router = APIRouter(tags=["overview"])
 
 @router.get("/overview", response_model=OverviewRead)
 def get_overview(db: DbSession):
-    """What data SecureStart holds, where it came from, and whether demo data is present."""
+    """What data Bluesky holds, where it came from, and whether demo data is present."""
     return overview_service.overview(db)

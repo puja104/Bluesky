@@ -2,7 +2,7 @@
 
 Spreadsheet programs treat a cell starting with ``=``, ``+``, ``-``, ``@``
 (or a tab/carriage return) as a formula. Text in findings partly comes from
-outside SecureStart (NVD records, service banners reported by scanned
+outside Bluesky (NVD records, service banners reported by scanned
 devices), so such cells are prefixed with an apostrophe to keep them as
 plain text ("CSV injection" protection, as recommended by OWASP).
 """

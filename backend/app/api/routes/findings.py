@@ -30,7 +30,7 @@ def list_findings(
     """Findings with their risk score.
 
     ``sort=severity`` (default): NVD severity, then known-exploited, then CVSS.
-    ``sort=risk``: SecureStart's risk score, highest first.
+    ``sort=risk``: Bluesky's risk score, highest first.
     """
     by_risk = sort == "risk"
     items, total = vulnerability_service.list_findings(

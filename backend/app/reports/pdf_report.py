@@ -53,7 +53,7 @@ class ReportPDF(FPDF):
         self.set_margins(18, 18, 18)
         self.set_auto_page_break(True, margin=18)
         self.set_title(text.TITLE)
-        self.set_creator(f"SecureStart {report.app_version}")
+        self.set_creator(f"Bluesky {report.app_version}")
         self.set_text_color(*INK)
 
     # Page furniture -------------------------------------------------------
@@ -180,7 +180,7 @@ def render_pdf(report: SecurityReport) -> bytes:
     if report.organisation:
         pdf.para(report.organisation, size=13, bold=True)
     pdf.para(
-        f"Generated {text.fmt_datetime(report.generated_at)} by SecureStart {report.app_version}",
+        f"Generated {text.fmt_datetime(report.generated_at)} by Bluesky {report.app_version}",
         size=9,
         colour=MUTED,
     )

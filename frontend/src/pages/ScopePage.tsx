@@ -14,7 +14,7 @@ export function ScopePage() {
       <div className="page-header">
         <div>
           <h1>Authorized scope</h1>
-          <p>The networks you have permission to scan. SecureStart refuses to scan anything else.</p>
+          <p>The networks you have permission to scan. Bluesky refuses to scan anything else.</p>
         </div>
       </div>
       <div className="stack">

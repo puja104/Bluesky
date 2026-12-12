@@ -1,7 +1,7 @@
 """Risk scoring.
 
 A finding's risk score (0-100) starts from the CVE's CVSS score and is
-adjusted for the context SecureStart knows about. Every adjustment is
+adjusted for the context Bluesky knows about. Every adjustment is
 returned as a ``RiskFactor``, so the score can always be explained.
 
     risk = CVSS x 10
@@ -11,7 +11,7 @@ returned as a ``RiskFactor``, so the score can always be explained.
            + bonus if attackers are known to exploit the CVE
     clamped to 0-100
 
-The weights below are SecureStart's own, chosen to rank work for a small
+The weights below are Bluesky's own, chosen to rank work for a small
 business sensibly; they are documented in docs/features/risk.md. They are
 not an industry standard.
 """

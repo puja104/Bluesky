@@ -39,7 +39,7 @@ from app.scanning.runner import ScanExecutionError, ScanRunner
 from app.schemas.scan import ScanCreate
 from app.services import scope_service
 
-logger = logging.getLogger("securestart.scans")
+logger = logging.getLogger("bluesky.scans")
 
 INTERRUPTED_MESSAGE = "The server stopped before this scan finished"
 
@@ -63,7 +63,7 @@ def create_scan(db: Session, data: ScanCreate, settings: Settings, runner: ScanR
 
     if not runner.info().available:
         raise ServiceUnavailableError(
-            "Nmap is not installed on the server, or SECURESTART_NMAP_PATH is wrong"
+            "Nmap is not installed on the server, or BLUESKY_NMAP_PATH is wrong"
         )
 
     scan = Scan(

@@ -1,6 +1,6 @@
-# SecureStart architecture
+# Bluesky architecture
 
-This document explains how SecureStart is organised and why. It is updated
+This document explains how Bluesky is organised and why. It is updated
 as each development phase adds features.
 
 ```
@@ -48,7 +48,7 @@ real scan.
 
 Scans and vulnerability assessments run in small thread pools inside the
 API process (`app/core/background.py`), so the API responds immediately:
-up to `SECURESTART_MAX_CONCURRENT_SCANS` scans, and one assessment at a
+up to `BLUESKY_MAX_CONCURRENT_SCANS` scans, and one assessment at a
 time (which keeps NVD requests within its rate limit). On start-up, jobs
 left `pending` or `running` by a previous process are marked `failed`. This keeps the project simple to run; a dedicated job queue could
 replace the executor later without changing the API.
@@ -64,24 +64,24 @@ through the `get_db` dependency, which always closes it afterwards.
 ## Configuration
 
 `app/core/config.py` reads settings from environment variables prefixed with
-`SECURESTART_`, or from `backend/.env`. `backend/.env.example` lists them all
+`BLUESKY_`, or from `backend/.env`. `backend/.env.example` lists them all
 with safe placeholder values. Real `.env` files are gitignored.
 
 | Setting | Default | Purpose |
 |---|---|---|
-| `SECURESTART_ENVIRONMENT` | `development` | `development`, `test` or `production` |
-| `SECURESTART_LOG_LEVEL` | `INFO` | Logging verbosity |
-| `SECURESTART_DATABASE_URL` | `backend/securestart.db` (SQLite) | Any SQLAlchemy URL, e.g. PostgreSQL later |
-| `SECURESTART_MAX_SCOPE_ADDRESSES` | `65536` | Largest network allowed in the authorized scope |
-| `SECURESTART_NMAP_PATH` | found on `PATH` | Location of the nmap executable |
-| `SECURESTART_MAX_SCAN_ADDRESSES` | `4096` | Largest target a single scan may cover |
-| `SECURESTART_SCAN_TIMEOUT_SECONDS` | `3600` | A scan is stopped after this long |
-| `SECURESTART_MAX_CONCURRENT_SCANS` | `1` | Scans that may run at the same time |
-| `SECURESTART_SCAN_OUTPUT_DIR` | `scans/` | Where raw Nmap XML is saved |
-| `SECURESTART_NVD_API_KEY` | none | Optional NVD API key (secret; keep it in `.env`) |
-| `SECURESTART_NVD_CACHE_HOURS` | `24` | How long NVD answers are reused |
-| `SECURESTART_NVD_TIMEOUT_SECONDS` | `30` | Timeout for each NVD request |
-| `SECURESTART_CORS_ORIGINS` | `["http://localhost:5173"]` | Browser origins allowed to call the API |
+| `BLUESKY_ENVIRONMENT` | `development` | `development`, `test` or `production` |
+| `BLUESKY_LOG_LEVEL` | `INFO` | Logging verbosity |
+| `BLUESKY_DATABASE_URL` | `backend/bluesky.db` (SQLite) | Any SQLAlchemy URL, e.g. PostgreSQL later |
+| `BLUESKY_MAX_SCOPE_ADDRESSES` | `65536` | Largest network allowed in the authorized scope |
+| `BLUESKY_NMAP_PATH` | found on `PATH` | Location of the nmap executable |
+| `BLUESKY_MAX_SCAN_ADDRESSES` | `4096` | Largest target a single scan may cover |
+| `BLUESKY_SCAN_TIMEOUT_SECONDS` | `3600` | A scan is stopped after this long |
+| `BLUESKY_MAX_CONCURRENT_SCANS` | `1` | Scans that may run at the same time |
+| `BLUESKY_SCAN_OUTPUT_DIR` | `scans/` | Where raw Nmap XML is saved |
+| `BLUESKY_NVD_API_KEY` | none | Optional NVD API key (secret; keep it in `.env`) |
+| `BLUESKY_NVD_CACHE_HOURS` | `24` | How long NVD answers are reused |
+| `BLUESKY_NVD_TIMEOUT_SECONDS` | `30` | Timeout for each NVD request |
+| `BLUESKY_CORS_ORIGINS` | `["http://localhost:5173"]` | Browser origins allowed to call the API |
 
 ## Database
 

@@ -245,7 +245,7 @@ function FindingsByStatus({ counts }: { counts: Record<FindingStatus, number> })
 function GettingStarted() {
   return (
     <div className="card">
-      <h1>Welcome to SecureStart</h1>
+      <h1>Welcome to Bluesky</h1>
       <p>There are no assets yet. To get started:</p>
       <ol>
         <li>

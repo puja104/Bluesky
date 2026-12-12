@@ -93,7 +93,7 @@ def test_pdf_download(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/pdf"
     assert response.headers["content-disposition"].startswith(
-        'attachment; filename="securestart-report-'
+        'attachment; filename="bluesky-report-'
     )
     assert response.headers["cache-control"] == "no-store"
 

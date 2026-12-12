@@ -1,7 +1,7 @@
 """Application settings.
 
 All configuration is read from environment variables (prefixed with
-``SECURESTART_``) or from a local ``.env`` file. Nothing sensitive is
+``BLUESKY_``) or from a local ``.env`` file. Nothing sensitive is
 hard-coded here; see ``backend/.env.example`` for the available options.
 """
 
@@ -16,18 +16,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # the directory the server happens to be started from.
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 PROJECT_DIR = BACKEND_DIR.parent
-DEFAULT_DATABASE_URL = f"sqlite:///{BACKEND_DIR / 'securestart.db'}"
+DEFAULT_DATABASE_URL = f"sqlite:///{BACKEND_DIR / 'bluesky.db'}"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="SECURESTART_",
+        env_prefix="BLUESKY_",
         env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
-    app_name: str = "SecureStart API"
+    app_name: str = "Bluesky API"
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 

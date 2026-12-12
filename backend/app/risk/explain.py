@@ -1,6 +1,6 @@
 """Plain-language explanations of why a finding matters.
 
-Everything here is derived from data SecureStart holds: NVD's CVSS vector
+Everything here is derived from data Bluesky holds: NVD's CVSS vector
 and CWE weakness IDs, CISA's KEV entry, the asset record and the scan
 evidence. The CWE descriptions summarise MITRE's published definitions
 (https://cwe.mitre.org); unknown CWEs are listed without a description

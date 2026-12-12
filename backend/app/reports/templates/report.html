@@ -62,7 +62,7 @@
 <header>
   <h1>{{ text.TITLE }}</h1>
   {% if report.organisation %}<div><strong>{{ report.organisation }}</strong></div>{% endif %}
-  <div class="muted">Generated {{ report.generated_at | datetime }} by SecureStart {{ report.app_version }}</div>
+  <div class="muted">Generated {{ report.generated_at | datetime }} by Bluesky {{ report.app_version }}</div>
   <p class="small muted">{{ text.CONFIDENTIAL }}</p>
   {% if report.includes_demo %}<div class="demo-banner" role="note">⚠ {{ text.DEMO_WARNING }}</div>{% endif %}
   {% if demo_note %}<div class="note small">{{ demo_note }}</div>{% endif %}
@@ -188,6 +188,6 @@
 <h2>7. Methodology and limitations</h2>
 {% for heading, paragraph in methodology %}<h3>{{ heading }}</h3><p>{{ paragraph }}</p>{% endfor %}
 
-<footer>{{ text.TITLE }} · SecureStart {{ report.app_version }} · {{ report.generated_at | datetime }}{% if report.includes_demo %} · CONTAINS DEMONSTRATION DATA{% endif %}</footer>
+<footer>{{ text.TITLE }} · Bluesky {{ report.app_version }} · {{ report.generated_at | datetime }}{% if report.includes_demo %} · CONTAINS DEMONSTRATION DATA{% endif %}</footer>
 </body>
 </html>

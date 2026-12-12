@@ -1,6 +1,6 @@
 # Vulnerability assessment
 
-SecureStart matches the software versions found by a scan against known
+Bluesky matches the software versions found by a scan against known
 vulnerabilities (CVEs) published in the NIST
 [National Vulnerability Database](https://nvd.nist.gov) (NVD), and records
 each match as a **finding** with the evidence behind it.
@@ -14,7 +14,7 @@ each match as a **finding** with the evidence behind it.
    - The service must have been **probed** by Nmap (confirmed by talking to
      it, not guessed from the port number) and must have a **CPE with a
      version**, such as `cpe:/a:openbsd:openssh:9.6p1`. Anything else is
-     counted as `services_skipped`: SecureStart does not guess.
+     counted as `services_skipped`: Bluesky does not guess.
    - The CPE is looked up in NVD with `isVulnerable`, which returns only
      CVEs in which that exact product version is the vulnerable component.
 4. Each matching CVE becomes a finding for that asset and port.
@@ -51,7 +51,7 @@ score is used when available, in the order CVSS 4.0, 3.1, 3.0, 2.0.
 | `unknown` | NVD has not scored the CVE yet |
 
 CVSS 2.0 has no "critical" level, so older CVEs with only a 2.0 score are at
-most `high`. SecureStart reports NVD's value rather than recalculating it.
+most `high`. Bluesky reports NVD's value rather than recalculating it.
 
 **Known exploited:** `known_exploited` is true when the CVE is in CISA's
 [Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
@@ -111,21 +111,21 @@ Run an assessment on each new scan:
 
 ## NVD access and API key
 
-SecureStart queries `https://services.nvd.nist.gov/rest/json/cves/2.0`.
+Bluesky queries `https://services.nvd.nist.gov/rest/json/cves/2.0`.
 Without an API key, NVD allows about one request every 6 seconds, so
-SecureStart spaces its requests out. Assessments of scans with many
+Bluesky spaces its requests out. Assessments of scans with many
 different products will take a few minutes.
 
 A free API key raises the limit (requests are then 0.6 seconds apart):
 
 1. Request one at <https://nvd.nist.gov/developers/request-an-api-key>.
 2. Put it in `backend/.env` (which is gitignored):
-   `SECURESTART_NVD_API_KEY=your-key`
+   `BLUESKY_NVD_API_KEY=your-key`
 
 The key is sent only to NVD, in the `apiKey` header, and is never logged or
 returned by the API.
 
-NVD answers are cached for `SECURESTART_NVD_CACHE_HOURS` (default 24), so
+NVD answers are cached for `BLUESKY_NVD_CACHE_HOURS` (default 24), so
 assessing several scans of the same software does not repeat lookups.
 Temporary NVD errors and rate-limit responses are retried with back-off.
 

@@ -29,7 +29,7 @@ describe("request", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     const error = await request("/overview").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
-    expect((error as ApiError).message).toMatch(/Cannot reach the SecureStart API/);
+    expect((error as ApiError).message).toMatch(/Cannot reach the Bluesky API/);
   });
 
   it("sends JSON bodies", async () => {

@@ -1,4 +1,4 @@
-"""SecureStart API entry point.
+"""Bluesky API entry point.
 
 Run locally from the ``backend/`` directory with::
 
@@ -35,7 +35,7 @@ from app.services.scan_service import mark_interrupted_scans
 from app.services.vulnerability_service import mark_interrupted_assessments
 from app.vulnerabilities.nvd import NvdClient
 
-logger = logging.getLogger("securestart")
+logger = logging.getLogger("bluesky")
 
 API_PREFIX = "/api/v1"
 
